@@ -113,13 +113,23 @@
      مموّهة دائمًا حتى لا تُعرف وجوه الأشخاص.                                 */
   function gateBackdrop(gate, photos) {
     if (!photos || !photos.length) return;
-    var box = document.createElement("div"), n = matchMedia("(max-width: 760px)").matches ? 12 : 15;
+    // أعمدة تنزلق ببطء، كل عمود عكس جاره. محتوى العمود مكرر مرتين لتدور الحركة بلا انقطاع
+    var phone = matchMedia("(max-width: 760px)").matches, cols = phone ? 3 : 5;
+    var tall = Math.max(innerHeight, screen.height || 0) + 80, cell = (innerWidth / cols) * 1.25;
+    var per = Math.max(3, Math.min(8, Math.ceil(tall / cell)));
+    var box = document.createElement("div");
     box.className = "gate-photos"; box.setAttribute("aria-hidden", "true");
-    for (var i = 0; i < n; i++) {
-      var im = new Image(), s = sources(photos[i % photos.length]);
-      im.alt = ""; im.decoding = "async";
-      if (s.srcset) { im.sizes = "200px"; im.srcset = s.srcset; }
-      im.src = s.src; box.appendChild(im);
+    for (var c = 0; c < cols; c++) {
+      var col = document.createElement("div"), track = document.createElement("div");
+      col.className = "gate-col"; track.className = "gate-track";
+      track.style.animationDuration = (per * (phone ? 9 : 13) + c * 4) + "s";
+      for (var r = 0; r < per * 2; r++) {
+        var tile = document.createElement("div"), im = new Image(), s = sources(photos[(c * per + r % per) % photos.length]);
+        tile.className = "gate-tile"; im.alt = ""; im.decoding = "async";
+        if (s.srcset) { im.sizes = "200px"; im.srcset = s.srcset; }
+        im.src = s.src; tile.appendChild(im); track.appendChild(tile);
+      }
+      col.appendChild(track); box.appendChild(col);
     }
     gate.classList.add("has-photos");
     gate.insertBefore(box, gate.firstChild);
