@@ -523,7 +523,23 @@
     ] },
     { title: "صفحات الأقسام", items: [
       ["text", "sectionIndexLabel", "كلمة «قسم» أعلى الغلاف", "قسم"],
-      ["text", "scrollHint", "عبارة «مرّر للاستكشاف» على الغلاف", "مرّر للاستكشاف"]
+      ["text", "scrollHint", "عبارة «مرّر للاستكشاف» على الغلاف", "مرّر للاستكشاف"],
+      ["text", "photoOne", "عدد الصور: صورة وحدة", "صورة واحدة"],
+      ["text", "photoTwo", "عدد الصور: صورتين", "صورتان"],
+      ["text", "photoFew", "الكلمة بعد الرقم من ٣ إلى ١٠", "صور"],
+      ["text", "photoMany", "الكلمة بعد الرقم فوق ١٠", "صورة"],
+      ["text", "galleryEmpty", "رسالة القسم بدون صور", "لا توجد صور هنا بعد."]
+    ] },
+    { title: "عارض الصور (عند فتح صورة)", items: [
+      ["text", "lbClose", "زر الإغلاق", "إغلاق ×"],
+      ["text", "lbPrev", "زر الصورة السابقة", "→ السابق"],
+      ["text", "lbNext", "زر الصورة التالية", "التالي ←"]
+    ] },
+    { title: "الروابط الخاطئة", items: [
+      ["text", "nfTitle", "صفحة غير موجودة: العنوان", "هذه الصفحة غير موجودة."],
+      ["text", "nfLink", "صفحة غير موجودة: رابط الرجوع", "العودة إلى الأعمال"],
+      ["text", "sectionMissing", "قسم غير موجود: الرسالة", "هذا القسم غير موجود."],
+      ["text", "sectionMissingLink", "قسم غير موجود: رابط الرجوع", "العودة للرئيسية"]
     ] },
     { title: "شاشة الصيانة", items: [
       ["text", "maintEyebrow", "السطر الصغير أعلى الشاشة", "تحت التحديث"],
@@ -602,7 +618,9 @@
       }).join("") + "</select></div></div>";
   }
   function viewTexts() {
-    var html = '<p class="notice"><b>امسح أي نص لإخفائه من الموقع.</b> كل نص وكل صورة في الموقع من هنا. صور المعرض نفسها وعناوينها في تبويب «الصور»، وأسماء الأقسام وأغلفتها في «الأقسام».</p><div class="cards">';
+    var html = '<p class="notice"><b>امسح أي نص لإخفائه من الموقع.</b> كل نص وكل صورة في الموقع من هنا. صور المعرض نفسها وعناوينها في تبويب «الصور»، وأسماء الأقسام وأغلفتها في «الأقسام».</p>' +
+      '<label class="field" style="max-width:860px;margin-bottom:22px">ابحث عن أي نص<input type="search" data-text-search placeholder="اكتب كلمة من النص، مثل: احترافية"></label>' +
+      '<p class="empty-note" data-text-none hidden>ما فيه نص بهالكلمة.</p><div class="cards">';
     CONTENT.forEach(function (g) {
       html += '<div class="card"><h3>' + g.title + "</h3>";
       if (g.hint) html += '<p class="hint">' + g.hint + "</p>";
@@ -621,6 +639,23 @@
     });
     html += "</div></div>";
     return html;
+  }
+
+  // بحث النصوص: يتجاهل التشكيل والكشيدة واختلاف الهمزات والتاء المربوطة
+  function plainText(s) {
+    return String(s || "").toLowerCase().replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").trim();
+  }
+  function filterTexts(q) {
+    q = plainText(q); var any = false;
+    document.querySelectorAll("[data-panel] .cards > .card").forEach(function (c) {
+      var hit = false;
+      c.querySelectorAll(".field").forEach(function (f) {
+        var i = f.querySelector("input, textarea"), ok = !q || plainText(f.textContent + " " + (i ? i.value : "")).indexOf(q) > -1;
+        f.style.display = ok ? "" : "none"; if (ok) hit = true;
+      });
+      c.style.display = hit ? "" : "none"; if (hit) any = true;
+    });
+    $("[data-text-none]").hidden = any;
   }
 
   var SIZES = [
@@ -751,6 +786,7 @@
       if (t.getAttribute("data-s") === "title") $("h3", sc).textContent = t.value || "قسم بدون اسم";
       changed(); return;
     }
+    if (t.matches("[data-text-search]")) { filterTexts(t.value); return; }
     if (t.matches("[data-t]")) { data.texts[t.getAttribute("data-t")] = t.value; changed(); return; }
     if (t.matches("input[type=range][data-st]")) { var k = t.getAttribute("data-st"), lb = $('[data-size-val="' + k + '"]'); if (lb) lb.textContent = ar(+t.value) + "٪"; data.settings[k] = +t.value; changed(); return; }
     if (t.matches("[data-c]")) { data.contact[t.getAttribute("data-c")] = t.value.trim(); changed(); return; }

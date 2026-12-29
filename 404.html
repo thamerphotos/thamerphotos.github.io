@@ -13,8 +13,14 @@
   <main style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px">
     <a href="./" aria-label="العودة إلى الأعمال"><span class="logo-mark" style="height:110px;color:var(--ink)"></span></a>
     <p class="eyebrow" style="margin-top:36px">404</p>
-    <h1 style="font-weight:300;font-size:clamp(30px,4vw,44px);margin:8px 0 26px">هذه الصفحة غير موجودة.</h1>
-    <a class="back-link" href="./" style="margin-top:0"><span aria-hidden="true">→</span> العودة إلى الأعمال</a>
+    <h1 style="font-weight:300;font-size:clamp(30px,4vw,44px);margin:8px 0 26px" data-text="nfTitle">هذه الصفحة غير موجودة.</h1>
+    <a class="back-link" href="./" style="margin-top:0"><span aria-hidden="true">→</span> <span data-text="nfLink">العودة إلى الأعمال</span></a>
   </main>
+  <script>
+    /* نصوص هذه الصفحة من لوحة التحكم */
+    fetch("/data/site.json").then(function (r) { return r.json(); }).then(function (d) {
+      document.querySelectorAll("[data-text]").forEach(function (el) { var v = (d.texts || {})[el.getAttribute("data-text")]; if (v) el.textContent = v; });
+    }).catch(function () {});
+  </script>
 </body>
 </html>

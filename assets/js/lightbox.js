@@ -52,6 +52,10 @@
   function open(list, i, from) {
     items = list || []; opener = from || document.activeElement;
     if (!items.length) return;
+    // نصوص الأزرار من لوحة التحكم (الخانة الفارغة ترجع للنص الأصلي حتى لا يختفي الزر)
+    [["[data-close]", "lbClose", "إغلاق ×"], [".lb-nav [data-prev]", "lbPrev", "→ السابق"], [".lb-nav [data-next]", "lbNext", "التالي ←"]].forEach(function (b) {
+      el.querySelector(b[0]).textContent = Site.t(b[1], b[2]) || b[2];
+    });
     show(i, 0);
     el.setAttribute("aria-hidden", "false");
     document.body.classList.add("lb-lock");

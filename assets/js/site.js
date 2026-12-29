@@ -20,7 +20,7 @@
   /* ── أرقام عربية ───────────────────────────────────────────────────────── */
   function ar(n) { return String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
   function pad(n) { return ar(n < 10 ? "0" + n : n); }
-  function photoWord(n) { return n === 1 ? "صورة واحدة" : n === 2 ? "صورتان" : ar(n) + (n >= 3 && n <= 10 ? " صور" : " صورة"); }
+  function photoWord(n) { return n === 1 ? t("photoOne", "صورة واحدة") : n === 2 ? t("photoTwo", "صورتان") : ar(n) + " " + (n >= 3 && n <= 10 ? t("photoFew", "صور") : t("photoMany", "صورة")); }
 
   /* ── مصادر الصور ───────────────────────────────────────────────────────── */
   function sources(p, prefix) {

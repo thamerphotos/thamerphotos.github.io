@@ -65,7 +65,7 @@
       if (!width) return;
       state.width = width;
       el.innerHTML = "";
-      if (!items.length) { el.innerHTML = '<p class="empty-note">لا توجد صور هنا بعد.</p>'; return; }
+      if (!items.length) { el.innerHTML = '<p class="empty-note"></p>'; el.firstChild.textContent = Site.t("galleryEmpty", "لا توجد صور هنا بعد."); return; }
 
       var frag = document.createDocumentFragment(), index = 0;
       buildRows(items, width).forEach(function (row, ri) {

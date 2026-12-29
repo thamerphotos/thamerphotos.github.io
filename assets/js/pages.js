@@ -101,7 +101,9 @@
     var s = currentSection(data);
     if (!s) {
       document.documentElement.classList.remove("has-hero");
-      $("main").innerHTML = '<p class="empty-note" style="padding-top:30vh">هذا القسم غير موجود. <a href="index.html" style="text-decoration:underline">العودة للرئيسية</a></p>';
+      $("main").innerHTML = '<p class="empty-note" style="padding-top:30vh"><span></span> <a href="index.html" style="text-decoration:underline"></a></p>';
+      text($("main .empty-note span"), Site.t("sectionMissing", "هذا القسم غير موجود."));
+      text($("main .empty-note a"), Site.t("sectionMissingLink", "العودة للرئيسية"));
       Site.show(); return;
     }
     var sfx = Site.t("shareSuffix", "المصور ثامر الحربي"); document.title = sfx ? s.title + " - " + sfx : s.title;
