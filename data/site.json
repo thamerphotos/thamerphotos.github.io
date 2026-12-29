@@ -110,6 +110,24 @@
    "color": "#dcd9f2"
   },
   {
+   "id": "pmy91bvo72dlo",
+   "section": "events",
+   "file": "events/pmy91bvo72dlo",
+   "w": 2268,
+   "h": 4032,
+   "widths": [
+    800,
+    1600,
+    2268
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#f9fefe"
+  },
+  {
    "id": "pmy91bron5p29",
    "section": "events",
    "file": "events/pmy91bron5p29",
@@ -378,24 +396,6 @@
    "color": "#75552d"
   },
   {
-   "id": "pmy91buvjw8ru",
-   "section": "events",
-   "file": "events/pmy91buvjw8ru",
-   "w": 6048,
-   "h": 4032,
-   "widths": [
-    800,
-    1600,
-    2400
-   ],
-   "fmt": "jpg",
-   "title": "",
-   "alt": "",
-   "home": false,
-   "feature": false,
-   "color": "#3b3d4b"
-  },
-  {
    "id": "pmy91buyq5upn",
    "section": "events",
    "file": "events/pmy91buyq5upn",
@@ -537,24 +537,6 @@
    "home": false,
    "feature": false,
    "color": "#cadffe"
-  },
-  {
-   "id": "pmy91bvo72dlo",
-   "section": "events",
-   "file": "events/pmy91bvo72dlo",
-   "w": 2268,
-   "h": 4032,
-   "widths": [
-    800,
-    1600,
-    2268
-   ],
-   "fmt": "jpg",
-   "title": "",
-   "alt": "",
-   "home": false,
-   "feature": false,
-   "color": "#f9fefe"
   },
   {
    "id": "pmy91bvtycib1",
@@ -1352,18 +1334,6 @@
    "home": false,
    "feature": false,
    "color": "#b4b2ad"
-  },
-  {
-   "id": "w10",
-   "section": "events",
-   "file": "wedding/w10",
-   "w": 6048,
-   "h": 4024,
-   "title": "",
-   "alt": "رجلان بالبشت يقفان جنبًا إلى جنب",
-   "home": false,
-   "feature": false,
-   "color": "#a47a5f"
   },
   {
    "id": "r06",
