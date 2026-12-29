@@ -31,14 +31,15 @@ html.home-calm .site-header.is-compact { background: transparent; border-color: 
 .seal { position: relative; width: clamp(170px, min(22vw, 30vh), 260px); aspect-ratio: 1; display: grid; place-items: center;
   perspective: 900px; color: var(--ink); }
 .seal-tilt { width: 100%; display: grid; place-items: center; transform-style: preserve-3d; transition: transform .9s var(--ease-out); }
-.seal .logo-mark {
+.seal .logo-mark:not(.logo-glint) {
   width: 88%; height: auto;
   background: linear-gradient(115deg, var(--ink) 0 40%, var(--accent) 47%, #f6e7c8 50%, var(--accent) 53%, var(--ink) 60% 100%);
   background-size: 320% 100%; background-position: 100% 0;
   animation: logoShine 7s var(--ease) 2.4s infinite;
   clip-path: inset(100% 0 0 0);
 }
-.home.is-in .seal .logo-mark { animation: logoReveal 1.8s var(--ease-expo) .15s forwards, logoShine 7s var(--ease) 2.2s infinite; }
+.home.is-in .seal .logo-mark:not(.logo-glint) { animation: logoReveal 1.8s var(--ease-expo) .15s forwards, logoShine 7s var(--ease) 2.2s infinite; }
+.seal .logo-glint { width: 88%; height: auto; }
 @keyframes logoReveal { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes logoShine { 0%, 62% { background-position: 100% 0; } 86%, 100% { background-position: 0 0; } }
 .seal-glow { position: absolute; inset: -30%; z-index: -1; border-radius: 50%;
@@ -51,18 +52,24 @@ html.home-calm .site-header.is-compact { background: transparent; border-color: 
 .home-bio { margin: clamp(14px, 1.6vw, 22px) 0 0; max-width: 62ch; font-size: clamp(15px, 1.25vw, 18px); line-height: 1.95; color: var(--ink-2); }
 .home-bio span { display: block; text-wrap: balance; }
 
+/* صورة خافتة خلف الرئيسية */
+.home-bg { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 0; filter: saturate(.7); pointer-events: none; transition: opacity 1.8s var(--ease);
+  -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 75%, transparent); mask-image: linear-gradient(transparent, #000 30%, #000 75%, transparent); }
+.home-bg.is-on { opacity: var(--bg-o, .2); }
+.home-bg ~ .home-inner .choice-line, .home-bg ~ .home-inner .choice-num, .home-bg ~ .home-foot { color: var(--ink-2); }
+
 /* الخيارات الثلاثة */
 .choices { list-style: none; margin: clamp(36px, 5vw, 64px) 0 0; padding: 0; display: flex; justify-content: center; align-items: stretch; gap: 0; width: 100%; }
 .choices li { flex: 1 1 0; max-width: 300px; display: flex; }
 .choices li + li { border-inline-start: 1px solid var(--line); }
 .choice {
-  position: relative; flex: 1; display: grid; justify-items: center; gap: 6px;
+  position: relative; flex: 1; display: grid; justify-items: center; align-content: start; gap: 6px;
   padding: 16px clamp(14px, 2.4vw, 34px) 20px; color: var(--ink);
   transition: color .4s var(--ease);
 }
 .choice-num { font-size: 13px; color: var(--ink-3); transition: color .4s; }
 .choice-title { font-size: calc(clamp(28px, 3vw, 44px) * var(--fs-choices, 1)); font-weight: 400; line-height: 1.35; }
-.choice-line { font-size: 14px; color: var(--ink-3); max-width: 24ch; line-height: 1.7; }
+.choice-line { margin-top: 14px; font-size: 14px; color: var(--ink-3); max-width: 32ch; line-height: 1.7; text-wrap: balance; }
 .choice-go { display: inline-flex; gap: 8px; align-items: center; margin-top: 6px; font-size: 14px; color: var(--accent);
   opacity: 0; transform: translateY(6px); transition: opacity .4s var(--ease), transform .6s var(--ease-out); }
 .choice::after { content: ""; position: absolute; bottom: 0; left: 25%; right: 25%; height: 1px; background: var(--accent); transform: scaleX(0); transition: transform .7s var(--ease-out); }
@@ -95,7 +102,7 @@ html.home-calm .site-header.is-compact { background: transparent; border-color: 
   .choice::after { left: 0; right: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .seal .logo-mark { clip-path: none !important; animation: none !important; }
+  .seal .logo-mark:not(.logo-glint) { clip-path: none !important; animation: none !important; }
   .seal-glow { animation: none; opacity: .5; }
   .home [data-in] { opacity: 1 !important; transform: none !important; }
 }

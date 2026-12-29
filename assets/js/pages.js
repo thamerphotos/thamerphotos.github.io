@@ -68,11 +68,22 @@
       }, { passive: true });
       document.addEventListener("mouseleave", function () { tilt.style.transform = ""; });
     }
+    // صورة خافتة خلف الرئيسية (من الإعدادات، اختياري)
+    var st = data.settings, bp = st.homeBgOn && byId(data, st.homeBgPhoto || "w01");
+    if (bp) {
+      var im = new Image(), src = Site.sources(bp);
+      im.className = "home-bg"; im.alt = ""; im.decoding = "async"; im.setAttribute("aria-hidden", "true");
+      im.style.setProperty("--bg-o", (+st.homeBgOpacity || 20) / 100);
+      im.onload = function () { im.classList.add("is-on"); };
+      if (src.srcset) { im.sizes = "100vw"; im.srcset = src.srcset; }
+      im.src = src.src;
+      $("[data-home]").insertBefore(im, $("[data-home]").firstChild);
+    }
     // الخيارات الثلاثة (من الأقسام)
     var list = $("[data-choices]");
     data.sections.forEach(function (s, i) {
       var li = document.createElement("li");
-      var go = s.maintenance ? Site.t("maintGo", "قريبًا") : Site.t("portalGo", "ادخل");
+      var go = Site.t("portalGo", "دخول");
       li.setAttribute("data-in", ""); li.style.setProperty("--in", (0.55 + i * 0.12) + "s");
       li.innerHTML = '<a class="choice"><span class="choice-num"></span><span class="choice-title"></span><span class="choice-line"></span><span class="choice-go"><span></span> <span aria-hidden="true">←</span></span></a>';
       var a = li.querySelector("a");
@@ -107,11 +118,12 @@
       Site.show(); return;
     }
     var sfx = Site.t("shareSuffix", "المصور ثامر الحربي"); document.title = sfx ? s.title + " - " + sfx : s.title;
-    if (s.maintenance) { Site.maintenance(data, { title: s.title, homeLink: true }); return; }
+    var own = data.photos.filter(function (p) { return p.section === s.id; });
+    if (s.maintenance) { Site.maintenance(data, { title: s.title, homeLink: true, photos: own }); return; }
     var gate = s.locked
       ? Site.requirePassword({
           key: "ta-unlock-sec-" + s.id, hash: s.passwordHash, remember: data.settings.rememberUnlock,
-          eyebrow: Site.t("gateEyebrow", "قسم خاص"), title: s.title, homeLink: true,
+          eyebrow: Site.t("gateEyebrow", "قسم خاص"), title: s.title, homeLink: true, photos: own,
           text: Site.t("gateText", "هذا القسم خاص بأصحابه. أدخل كلمة المرور التي وصلتك للدخول.")
         })
       : Promise.resolve();

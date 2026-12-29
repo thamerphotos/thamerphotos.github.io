@@ -120,7 +120,17 @@ html.is-loading main { visibility: hidden; }
 .brand { justify-self: center; color: var(--ink); }
 .brand .logo-mark { height: 68px; transition: height .5s var(--ease), opacity .3s; }
 .site-header.is-compact .brand .logo-mark { height: 46px; }
-.brand:hover .logo-mark { opacity: .72; }
+/* الشعار التفاعلي */
+.logo-live { position: relative; -webkit-tap-highlight-color: transparent; }
+.logo-live .logo-mark { transform: perspective(600px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--sc, 1)); transition: transform .7s cubic-bezier(.2, 1.5, .4, 1), height .5s var(--ease), opacity .3s; }
+.logo-live.is-lit { --sc: 1.05; }
+.logo-live.is-down { --sc: .92; }
+.logo-live .logo-glint { position: absolute; inset: 0; margin: auto; opacity: 0; clip-path: none; animation: none; pointer-events: none;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), #fbeccb 0, #c9a366 26%, rgba(201, 163, 102, 0) 62%); }
+.logo-live.is-lit .logo-glint { opacity: 1; }
+.logo-live::after { content: ""; position: absolute; inset: 0; border: 1px solid #c9a366; border-radius: 50%; opacity: 0; pointer-events: none; }
+.logo-live.is-ring::after { animation: logoRing .8s var(--ease-out) both; }
+@keyframes logoRing { from { opacity: .8; transform: scale(.9); } to { opacity: 0; transform: scale(1.45); } }
 .nav { display: flex; gap: clamp(22px, 3vw, 44px); align-items: center; }
 .nav a, .theme-toggle { position: relative; font-size: 16px; color: var(--ink-2); padding-block: 8px; transition: color .3s var(--ease); }
 .nav a::after { content: ""; position: absolute; inset-inline: 0; bottom: 4px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease-out); }
@@ -268,7 +278,8 @@ body.lb-lock { overflow: hidden; }
 }
 html.is-locked body { overflow: hidden; }
 html.is-locked main, html.is-locked .site-footer { visibility: hidden; }
-.gate .logo-mark { height: clamp(96px, 16vw, 140px); color: var(--ink); margin-bottom: 36px; }
+.gate .logo-mark { height: clamp(96px, 16vw, 140px); color: var(--ink); }
+.gate-logo { display: block; width: fit-content; margin-bottom: 36px; }
 .gate h1 { margin: 14px 0 6px; font-weight: 300; font-size: clamp(34px, 4.6vw, 52px); line-height: 1.3; }
 .gate p { margin: 0 0 30px; color: var(--ink-2); max-width: 36ch; }
 .gate-form { width: min(360px, 100%); display: grid; gap: 14px; }
@@ -289,6 +300,15 @@ html.is-locked main, html.is-locked .site-footer { visibility: hidden; }
 .btn[disabled] { opacity: .45; cursor: not-allowed; }
 .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
 .gate .btn { margin-top: 8px; }
+/* صور القسم خلف شاشة القسم المقفل: خافتة، وتذوب خلف الكلام ليبقى مقروءًا */
+.gate-photos { position: absolute; inset: -40px; z-index: -1; display: grid; gap: 6px; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(3, 1fr); overflow: hidden; opacity: .42; pointer-events: none; filter: saturate(.8) blur(max(16px, 1.3vw));
+  -webkit-mask-image: radial-gradient(ellipse 42% 58% at 50% 50%, rgba(0,0,0,.12) 45%, #000 100%); mask-image: radial-gradient(ellipse 42% 58% at 50% 50%, rgba(0,0,0,.12) 45%, #000 100%); }
+.gate-photos img { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 20%; }
+@media (max-width: 760px) { .gate-photos { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); -webkit-mask-image: linear-gradient(#000 12%, rgba(0,0,0,.14) 34%, rgba(0,0,0,.14) 70%, #000 92%); mask-image: linear-gradient(#000 12%, rgba(0,0,0,.14) 34%, rgba(0,0,0,.14) 70%, #000 92%); } }
+.gate.has-photos { isolation: isolate; overflow: hidden; }
+.gate.has-photos::before { content: ""; position: absolute; inset: 0 0 auto; height: 130px; z-index: -1; background: linear-gradient(var(--bg), transparent); opacity: .85; }
+.gate.has-photos .gate-home, .gate.has-photos .theme-toggle, .gate.has-photos .gate-text, .gate.has-photos .eyebrow { color: var(--ink); }
+.gate-maint h1 { margin: 0 0 26px; }
 .gate-maint .gate-text { font-size: clamp(17px, 1.5vw, 20px); line-height: 1.9; text-wrap: balance; }
 a.btn { display: inline-flex; align-items: center; justify-content: center; }
 .gate-error { min-height: 1.6em; margin: 4px 0 0; font-size: 15px; color: var(--danger); }

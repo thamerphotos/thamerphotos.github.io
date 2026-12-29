@@ -109,6 +109,47 @@
     return result;
   }
 
+  /* ── صور القسم خافتة خلف شاشة القسم المقفل ───────────────────────────────
+     مموّهة دائمًا حتى لا تُعرف وجوه الأشخاص.                                 */
+  function gateBackdrop(gate, photos) {
+    if (!photos || !photos.length) return;
+    var box = document.createElement("div"), n = matchMedia("(max-width: 760px)").matches ? 12 : 15;
+    box.className = "gate-photos"; box.setAttribute("aria-hidden", "true");
+    for (var i = 0; i < n; i++) {
+      var im = new Image(), s = sources(photos[i % photos.length]);
+      im.alt = ""; im.decoding = "async";
+      if (s.srcset) { im.sizes = "200px"; im.srcset = s.srcset; }
+      im.src = s.src; box.appendChild(im);
+    }
+    gate.classList.add("has-photos");
+    gate.insertBefore(box, gate.firstChild);
+  }
+
+  /* ── الشعار التفاعلي: يميل مع المؤشر، وتتبعه لمعة ذهبية، وحلقة عند الضغط ── */
+  function liveLogo(a) {
+    var mark = a && a.querySelector(".logo-mark");
+    if (!mark || a.classList.contains("logo-live")) return;
+    var glint = document.createElement("span");
+    glint.className = "logo-mark logo-glint"; glint.setAttribute("aria-hidden", "true");
+    a.classList.add("logo-live"); mark.parentNode.appendChild(glint);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var ownTilt = a.classList.contains("seal-tilt");      // شعار الرئيسية يميل مع الصفحة كلها
+    function move(e) {
+      var r = mark.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      a.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); a.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+      if (!ownTilt) { a.style.setProperty("--ry", ((x - .5) * 26).toFixed(1) + "deg"); a.style.setProperty("--rx", ((.5 - y) * 22).toFixed(1) + "deg"); }
+      a.classList.add("is-lit");
+    }
+    function rest() { a.classList.remove("is-lit", "is-down"); a.style.setProperty("--rx", "0deg"); a.style.setProperty("--ry", "0deg"); }
+    a.addEventListener("pointermove", move, { passive: true });
+    a.addEventListener("pointerdown", function (e) {
+      move(e); a.classList.add("is-down");
+      a.classList.remove("is-ring"); void a.offsetWidth; a.classList.add("is-ring");
+    }, { passive: true });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(function (n) { a.addEventListener(n, rest, { passive: true }); });
+  }
+  document.querySelectorAll(".brand, .footer-logo, a.seal-tilt").forEach(liveLogo);
+
   /* ── شاشة كلمة المرور ────────────────────────────────────────────────────
      تنبيه: هذه حماية "ردع" فقط وليست أمانًا حقيقيًا — ملفات GitHub Pages عامة.
      key: مفتاح الحفظ · hash: بصمة كلمة المرور · title/text: نص الشاشة      */
@@ -126,7 +167,7 @@
       gate.innerHTML =
         (opts.homeLink ? '<a class="gate-home" href="index.html"></a>' : "") +
         '<button class="theme-toggle" type="button" data-theme-toggle><span class="dot" aria-hidden="true"></span><span class="label"></span></button>' +
-        '<span class="logo-mark" role="img" aria-label="شعار ثامر الحربي"></span>' +
+        '<a class="gate-logo" href="index.html" aria-label="ثامر الحربي — الرئيسية"><span class="logo-mark"></span></a>' +
         '<p class="eyebrow"></p><h1 id="gate-title"></h1><p class="gate-text"></p>' +
         '<form class="gate-form" novalidate>' +
         '<label class="sr-only" for="gate-password">كلمة المرور</label>' +
@@ -139,7 +180,9 @@
       var gh = gate.querySelector(".gate-home"); if (gh) gh.textContent = t("gateHome", "→ الرئيسية");
       gate.querySelector("h1").textContent = opts.title || "ثامر الحربي";
       gate.querySelector(".gate-text").textContent = opts.text || "هذا المحتوى خاص. أدخل كلمة المرور التي وصلتك.";
+      gateBackdrop(gate, opts.photos);
       document.body.appendChild(gate);
+    liveLogo(gate.querySelector(".gate-logo"));
       paintToggles();
 
       var form = gate.querySelector("form"), input = gate.querySelector("input"),
@@ -179,11 +222,10 @@
     gate.innerHTML =
       (opts.homeLink ? '<a class="gate-home" href="index.html"></a>' : "") +
       '<button class="theme-toggle" type="button" data-theme-toggle><span class="dot" aria-hidden="true"></span><span class="label"></span></button>' +
-      '<span class="logo-mark" role="img" aria-label="شعار ثامر الحربي"></span>' +
-      '<p class="eyebrow"></p><h1 id="gate-title"></h1><p class="gate-text"></p><a class="btn"></a>';
+      '<a class="gate-logo" href="index.html" aria-label="ثامر الحربي — الرئيسية"><span class="logo-mark"></span></a>' +
+      '<h1 id="gate-title"></h1><p class="gate-text"></p><a class="btn"></a>';
     function put(sel, v) { var el = gate.querySelector(sel); if (!el) return; if (v) el.textContent = v; else el.remove(); }
     put(".gate-home", t("gateHome", "→ الرئيسية"));
-    put(".eyebrow", t("maintEyebrow", "تحت التحديث"));
     var h = gate.querySelector("h1"); h.textContent = kashida(opts.title); h.setAttribute("aria-label", opts.title);
     put(".gate-text", t("maintText", "جالسين نحدّث الأعمال عشان نطلع بأحلى جودة"));
     // زر التواصل: صفحة الحجز، وإن كانت هي نفسها مغلقة فواتساب مباشرة
@@ -192,7 +234,9 @@
     var btn = gate.querySelector(".btn"), label = t("maintButton", "للحجز والتواصل");
     if (!label || (closed && !wa)) btn.remove();
     else { btn.textContent = label; btn.href = closed ? "https://wa.me/" + wa : "contact.html"; }
+    gateBackdrop(gate, opts.photos);
     document.body.appendChild(gate);
+    liveLogo(gate.querySelector(".gate-logo"));
     paintToggles();
     show();
     return new Promise(function () {});

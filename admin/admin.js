@@ -506,7 +506,7 @@
       ["text", "homeTitle", "الاسم", "ثامر الحربي"],
       ["text", "portalsEyebrow", "المسمّى تحت الاسم", "مصوّر فوتوغرافي"],
       ["area", "homeBio", "النبذة تحت الاسم", ""],
-      ["text", "portalGo", "كلمة الدخول تحت كل خيار", "ادخل"],
+      ["text", "portalGo", "كلمة الدخول تحت كل خيار", "دخول"],
       ["text", "homeFootBook", "رابط أسفل الرئيسية", "للحجز والتواصل"],
       ["photo", "heroPhoto", "صورة المشاركة عند إرسال رابط الموقع (لا تظهر في الصفحة)"]
     ], hint: "أسماء الخيارات الثلاثة وسطورها وترتيبها من تبويب «الأقسام»." },
@@ -542,10 +542,8 @@
       ["text", "sectionMissingLink", "قسم غير موجود: رابط الرجوع", "العودة للرئيسية"]
     ] },
     { title: "شاشة الصيانة", items: [
-      ["text", "maintEyebrow", "السطر الصغير أعلى الشاشة", "تحت التحديث"],
       ["area", "maintText", "النص للزائر", "جالسين نحدّث الأعمال عشان نطلع بأحلى جودة"],
-      ["text", "maintButton", "زر التواصل (امسحه لإخفائه)", "للحجز والتواصل"],
-      ["text", "maintGo", "كلمة الدخول في الرئيسية للقسم المغلق", "قريبًا"]
+      ["text", "maintButton", "زر التواصل (امسحه لإخفائه)", "للحجز والتواصل"]
     ], hint: "تشغيلها لكل قسم من تبويب «الأقسام»، ولصفحة الحجز أو الموقع كامل من «الإعدادات»." },
     { title: "شاشة كلمة المرور", items: [
       ["text", "gateEyebrow", "السطر الصغير أعلى الشاشة", "قسم خاص"],
@@ -668,6 +666,12 @@
   function viewSettings() {
     var st = data.settings;
     return '<div class="cards">' +
+      '<div class="card"><h3>صورة خلفية الرئيسية</h3>' +
+      '<p class="hint">صورة خافتة وراء الشعار والنصوص. شغّلها أو أوقفها متى ما بغيت.</p>' +
+      '<label class="check"><input type="checkbox" data-st="homeBgOn"' + (st.homeBgOn ? " checked" : "") + "> إظهار صورة في خلفية الرئيسية</label>" +
+      photoPicker("homeBgPhoto", "الصورة") +
+      '<label class="field size-field"><span>وضوح الصورة <b data-size-val="homeBgOpacity">' + ar(+st.homeBgOpacity || 20) + '٪</b></span>' +
+      '<input type="range" min="10" max="60" step="5" value="' + (+st.homeBgOpacity || 20) + '" data-st="homeBgOpacity"></label></div>' +
       '<div class="card"><h3>الصيانة</h3>' +
       '<p class="hint">تظهر للزائر شاشة الصيانة بدل الصفحة. صيانة كل قسم من تبويب «الأقسام»، ونص الشاشة من «النصوص».</p>' +
       '<label class="check"><input type="checkbox" data-st="contactMaintenance"' + (st.contactMaintenance ? " checked" : "") + "> صفحة الحجز تحت الصيانة</label>" +
@@ -820,7 +824,7 @@
       if (cfg.local) { toast("رفع الصور يحتاج الاتصال بـ GitHub.", true); return; }
       toast("جارٍ تجهيز الصورة…");
       processFile(pf, SITE_ONLY).then(function (np) {
-        np.title = pkey === "heroPhoto" ? "صورة الواجهة" : "صورة صفحة التواصل";
+        np.title = pkey === "homeBgPhoto" ? "خلفية الرئيسية" : pkey === "heroPhoto" ? "صورة الواجهة" : "صورة صفحة التواصل";
         data.photos.push(np);
         data.settings[pkey] = np.id;
         changed(); render();
