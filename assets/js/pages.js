@@ -132,7 +132,7 @@
       var photos = data.photos.filter(function (p) { return p.section === s.id; });
       text($("[data-section-title]"), s.title);
       Site.applyKashida($("[data-section-title]"));
-      text($("[data-section-desc]"), s.lineCover === false ? "" : s.description);
+      text($("[data-section-desc]"), s.lineCover === false ? "" : s.coverLine != null ? s.coverLine : s.description);
       text($("[data-section-count]"), Site.photoWord(photos.length));
       M.split($("[data-section-title]"), 150);
       Site.show();

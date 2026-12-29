@@ -473,9 +473,10 @@
         '<label class="field">صورة الغلاف في الرئيسية<select data-s="cover"><option value="">بدون صورة</option>' +
         photosIn(s.id).map(function (p, k) { return '<option value="' + esc(p.id) + '"' + (p.id === s.cover ? " selected" : "") + ">" + ar(k + 1) + " — " + esc(p.title || "بدون عنوان") + "</option>"; }).join("") +
         "</select></label></div>" +
-        '<label class="field">السطر<textarea data-s="description" rows="2">' + esc(s.description) + "</textarea></label>" +
-        '<label class="check"><input type="checkbox" data-s="lineHome"' + (s.lineHome !== false ? " checked" : "") + "> إظهار السطر تحت اسم القسم في الرئيسية</label>" +
-        '<label class="check"><input type="checkbox" data-s="lineCover"' + (s.lineCover !== false ? " checked" : "") + "> إظهار السطر على غلاف القسم</label>" +
+        '<label class="field">النص تحت اسم القسم في الرئيسية<textarea data-s="description" rows="2">' + esc(s.description) + "</textarea></label>" +
+        '<label class="check"><input type="checkbox" data-s="lineHome"' + (s.lineHome !== false ? " checked" : "") + "> إظهاره في الرئيسية</label>" +
+        '<label class="field">النص على غلاف القسم<textarea data-s="coverLine" rows="2">' + esc(s.coverLine != null ? s.coverLine : s.description) + "</textarea></label>" +
+        '<label class="check"><input type="checkbox" data-s="lineCover"' + (s.lineCover !== false ? " checked" : "") + "> إظهاره على الغلاف</label>" +
         '<label class="field">وصف المشاركة (يظهر تحت اسم القسم عند إرسال الرابط في واتساب)<textarea data-s="shareDescription" rows="2" placeholder="' + esc(s.description || "") + '">' + esc(s.shareDescription || "") + "</textarea></label>" +
         '<div class="field photo-pick">صورة المشاركة في واتساب (تصميمك الجاهز، اختياري)' +
         '<div class="pick-row">' + (s.shareImage ? '<img alt="" src="' + esc(shareUploads[s.id] ? shareUploads[s.id].url : "../" + s.shareImage) + '">' : '<span class="muted small">بدون: تُصنع تلقائيًا من صورة الغلاف</span>') +
@@ -798,7 +799,11 @@
       p[t.getAttribute("data-f")] = t.value; changed(); return;
     }
     var sc = t.closest("[data-sid]");
-    if (sc && t.matches("[data-s=title], [data-s=description], [data-s=shareDescription]")) {
+    if (sc && t.matches("[data-s=description]")) {   // نص الغلاف مستقل: يثبت على نصه قبل تغيير نص الرئيسية
+      var ds = sectionById(sc.getAttribute("data-sid"));
+      if (ds.coverLine == null) ds.coverLine = ds.description || "";
+    }
+    if (sc && t.matches("[data-s=title], [data-s=description], [data-s=coverLine], [data-s=shareDescription]")) {
       sectionById(sc.getAttribute("data-sid"))[t.getAttribute("data-s")] = t.value;
       if (t.getAttribute("data-s") === "title") $("h3", sc).textContent = t.value || "قسم بدون اسم";
       changed(); return;
