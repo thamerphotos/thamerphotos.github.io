@@ -609,11 +609,22 @@
     return '<div class="field photo-pick">' + label +
       '<div class="pick-row"><img data-preview="' + key + '" alt="" src="' + esc(p ? thumbFor(p) : "") + '"' + (p ? "" : " hidden") + ">" +
       '<label class="btn small" style="cursor:pointer;flex:none">رفع صورة جديدة<input type="file" accept="image/*" hidden data-pick-upload="' + key + '"></label>' +
-      '<select data-st="' + key + '">' +
-      data.photos.map(function (q) {
-        return '<option value="' + esc(q.id) + '"' + (q.id === cur ? " selected" : "") + ">" +
-          esc((sectionById(q.section) || {}).title || "") + " — " + esc(q.title || "بدون عنوان") + "</option>";
-      }).join("") + "</select></div></div>";
+      '<button class="btn ghost small" type="button" data-pick-open="' + key + '" aria-expanded="false">اختر من صورك</button></div>' +
+      '<div class="pick-panel" data-pick-panel="' + key + '" hidden></div></div>';
+  }
+  // لوحة اختيار الصورة: تبويب لكل قسم وتحته صوره المصغّرة
+  function pickPanel(key, sec) {
+    var cur = data.settings[key], p = photoById(cur);
+    var groups = data.sections.map(function (s) { return [s.id, s.title || "قسم بدون اسم"]; }).concat([[SITE_ONLY, "صور الموقع"]])
+      .filter(function (g) { return photosIn(g[0]).length; });
+    if (!groups.length) return '<p class="hint">ما فيه صور للحين.</p>';
+    var has = function (id) { return groups.some(function (g) { return g[0] === id; }); };
+    if (!has(sec)) sec = p && has(p.section) ? p.section : groups[0][0];
+    return '<div class="pick-tabs">' + groups.map(function (g) {
+      return '<button type="button" data-pick-sec="' + esc(g[0]) + '" aria-pressed="' + (g[0] === sec) + '">' + esc(g[1]) + " <span>" + ar(photosIn(g[0]).length) + "</span></button>";
+    }).join("") + '</div><div class="pick-grid">' + photosIn(sec).map(function (q, n) {
+      return '<button type="button" data-pick-photo="' + esc(q.id) + '" aria-pressed="' + (q.id === cur) + '" aria-label="' + esc(q.title || "صورة " + ar(n + 1)) + '"><img loading="lazy" alt="" src="' + esc(thumbFor(q)) + '"></button>';
+    }).join("") + "</div>";
   }
   function viewTexts() {
     var html = '<p class="notice"><b>امسح أي نص لإخفائه من الموقع.</b> كل نص وكل صورة في الموقع من هنا. صور المعرض نفسها وعناوينها في تبويب «الصور»، وأسماء الأقسام وأغلفتها في «الأقسام».</p>' +
@@ -897,6 +908,27 @@
       }
       changed();
     }
+  });
+
+  // اختيار صورة من الصور المصغّرة
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-pick-open], [data-pick-sec], [data-pick-photo]");
+    if (!b) return;
+    var box = b.closest(".photo-pick"), panel = $("[data-pick-panel]", box), key = panel.getAttribute("data-pick-panel"), open = $("[data-pick-open]", box);
+    if (b === open) {
+      panel.hidden = !panel.hidden;
+      open.setAttribute("aria-expanded", String(!panel.hidden));
+      open.textContent = panel.hidden ? "اختر من صورك" : "إغلاق الصور";
+      if (!panel.hidden) panel.innerHTML = pickPanel(key);
+      return;
+    }
+    if (b.hasAttribute("data-pick-sec")) { panel.innerHTML = pickPanel(key, b.getAttribute("data-pick-sec")); return; }
+    var p = photoById(b.getAttribute("data-pick-photo")), pv = $('[data-preview="' + key + '"]', box);
+    if (!p) return;
+    data.settings[key] = p.id;
+    pv.src = thumbFor(p); pv.hidden = false;
+    $$("[data-pick-photo]", panel).forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+    changed();
   });
 
   // السحب والإفلات لترتيب الصور
