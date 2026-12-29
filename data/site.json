@@ -5,7 +5,7 @@
   "rememberUnlock": "session",
   "defaultTheme": "dark",
   "homeBgOn": false,
-  "homeBgPhoto": "pmx9ke542sg4a",
+  "homeBgPhoto": "pmx2bypw924w3",
   "homeBgOpacity": 20,
   "heroPhoto": "pmx2bypw924w3",
   "contactPhoto": "pmwkmm1c4z69d",
@@ -13,7 +13,7 @@
   "kashida": true,
   "kashidaLength": 5,
   "sizeCta": 40,
-  "contactMaintenance": true
+  "contactMaintenance": false
  },
  "texts": {
   "siteTitle": "ثامر الحربي — مصوّر فوتوغرافي",
