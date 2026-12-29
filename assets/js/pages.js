@@ -91,7 +91,7 @@
       a.setAttribute("data-cursor", go);
       text(a.querySelector(".choice-num"), Site.pad(i + 1));
       var t = a.querySelector(".choice-title"); t.textContent = Site.kashida(s.title); t.setAttribute("aria-label", s.title);
-      text(a.querySelector(".choice-line"), s.description);
+      text(a.querySelector(".choice-line"), s.lineHome === false ? "" : s.description);
       text(a.querySelector(".choice-go span"), go);
       list.appendChild(li);
     });
@@ -132,7 +132,7 @@
       var photos = data.photos.filter(function (p) { return p.section === s.id; });
       text($("[data-section-title]"), s.title);
       Site.applyKashida($("[data-section-title]"));
-      text($("[data-section-desc]"), s.description);
+      text($("[data-section-desc]"), s.lineCover === false ? "" : s.description);
       text($("[data-section-count]"), Site.photoWord(photos.length));
       M.split($("[data-section-title]"), 150);
       Site.show();
