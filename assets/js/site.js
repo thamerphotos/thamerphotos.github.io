@@ -6,6 +6,8 @@
    ========================================================================== */
 (function () {
   "use strict";
+  // من يدخل من رابط قديم ينتهي بـ index.html يظهر له الرابط الأساسي
+  if (/\/index\.html$/.test(location.pathname) && location.protocol !== "file:") history.replaceState(history.state, "", location.origin + location.pathname.replace(/index\.html$/, "") + location.search + location.hash);
 
   var root = document.documentElement;
   var THEME_KEY = "ta-theme";
@@ -175,9 +177,9 @@
       gate.className = "gate";
       gate.setAttribute("aria-labelledby", "gate-title");
       gate.innerHTML =
-        (opts.homeLink ? '<a class="gate-home" href="index.html"></a>' : "") +
+        (opts.homeLink ? '<a class="gate-home" href="./"></a>' : "") +
         '<button class="theme-toggle" type="button" data-theme-toggle><span class="dot" aria-hidden="true"></span><span class="label"></span></button>' +
-        '<a class="gate-logo" href="index.html" aria-label="ثامر الحربي — الرئيسية"><span class="logo-mark"></span></a>' +
+        '<a class="gate-logo" href="./" aria-label="ثامر الحربي — الرئيسية"><span class="logo-mark"></span></a>' +
         '<p class="eyebrow"></p><h1 id="gate-title"></h1><p class="gate-text"></p>' +
         '<form class="gate-form" novalidate>' +
         '<label class="sr-only" for="gate-password">كلمة المرور</label>' +
@@ -230,9 +232,9 @@
     gate.className = "gate gate-maint";
     gate.setAttribute("aria-labelledby", "gate-title");
     gate.innerHTML =
-      (opts.homeLink ? '<a class="gate-home" href="index.html"></a>' : "") +
+      (opts.homeLink ? '<a class="gate-home" href="./"></a>' : "") +
       '<button class="theme-toggle" type="button" data-theme-toggle><span class="dot" aria-hidden="true"></span><span class="label"></span></button>' +
-      '<a class="gate-logo" href="index.html" aria-label="ثامر الحربي — الرئيسية"><span class="logo-mark"></span></a>' +
+      '<a class="gate-logo" href="./" aria-label="ثامر الحربي — الرئيسية"><span class="logo-mark"></span></a>' +
       '<h1 id="gate-title"></h1><p class="gate-text"></p><a class="btn"></a>';
     function put(sel, v) { var el = gate.querySelector(sel); if (!el) return; if (v) el.textContent = v; else el.remove(); }
     put(".gate-home", t("gateHome", "→ الرئيسية"));

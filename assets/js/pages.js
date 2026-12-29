@@ -112,7 +112,7 @@
     var s = currentSection(data);
     if (!s) {
       document.documentElement.classList.remove("has-hero");
-      $("main").innerHTML = '<p class="empty-note" style="padding-top:30vh"><span></span> <a href="index.html" style="text-decoration:underline"></a></p>';
+      $("main").innerHTML = '<p class="empty-note" style="padding-top:30vh"><span></span> <a href="./" style="text-decoration:underline"></a></p>';
       text($("main .empty-note span"), Site.t("sectionMissing", "هذا القسم غير موجود."));
       text($("main .empty-note a"), Site.t("sectionMissingLink", "العودة للرئيسية"));
       Site.show(); return;
