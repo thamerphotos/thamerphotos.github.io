@@ -5,8 +5,8 @@
 
 .cx { padding: clamp(40px, 7vw, 110px) var(--gutter) clamp(60px, 8vw, 120px); }
 .cx-head { max-width: 900px; }
-.cx-title { margin: 18px 0 0; font-family: var(--font-name); font-weight: var(--name-weight); font-size: calc(clamp(44px, 6.4vw, 100px) * var(--fs-contact, 1)); line-height: 1.12; }
-.cx-intro { margin: 18px 0 0; max-width: 46ch; font-size: clamp(17px, 1.45vw, 20px); line-height: 1.9; color: var(--ink-2); }
+.cx-title { margin: 18px 0 0; font-family: var(--font-name); font-weight: var(--name-weight); font-size: calc(clamp(32px, 5vw, 76px) * var(--fs-contact, 1)); line-height: 1.3; text-wrap: balance; }
+.cx-intro { margin: 18px 0 0; max-width: 60ch; white-space: pre-line; font-size: clamp(17px, 1.45vw, 20px); line-height: 1.9; color: var(--ink-2); }
 .cx-intro:empty { display: none; }
 .cx-meta:empty { display: none; }
 .cx-meta { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-top: 18px; font-size: 14px; color: var(--ink-3); }
@@ -75,6 +75,9 @@
 }
 @media (max-width: 760px) {
   .cx { padding-top: 24px; }
+  .cx-card { padding-inline: 18px; gap: 14px; }
+  .cx-card .go { left: 16px; }
+  .cx-card .val { font-size: clamp(14px, 4.2vw, 17px); }
   .cx-fields { grid-template-columns: 1fr; }
   .cx-book-actions .cx-btn { flex: 1 1 100%; justify-content: center; }
   .cx-book-actions { justify-content: center; }

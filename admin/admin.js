@@ -207,7 +207,7 @@
         return shareChain.then(function () {
           files.push({ path: "index.html", text: withShare(indexHtml, { site: name, title: T.siteTitle || name, desc: T.siteDescription || "", url: base, image: imgOf.home || "", pageTitle: T.siteTitle || name }) });
           var ct = shareTitle(Object.prototype.hasOwnProperty.call(T, "contactShareTitle") && T.contactShareTitle ? T.contactShareTitle : "للحجز والتواصل");
-          files.push({ path: "contact.html", text: withShare(contactHtml, { site: name, title: ct, desc: T.contactIntro || T.siteDescription || "", url: base + "contact.html", image: imgOf.contact || imgOf.home || "", pageTitle: ct }) });
+          files.push({ path: "contact.html", text: withShare(contactHtml, { site: name, title: ct, desc: (T.contactIntro || T.siteDescription || "").replace(/ـ/g, "").replace(/\s+/g, " "), url: base + "contact.html", image: imgOf.contact || imgOf.home || "", pageTitle: ct }) });
           return [tree, sectionHtml, existing, imgOf, name, dimOf];
         });
       })
@@ -504,6 +504,7 @@
     { title: "الرئيسية", items: [
       ["text", "homeTitle", "الاسم", "ثامر الحربي"],
       ["text", "portalsEyebrow", "المسمّى تحت الاسم", "مصوّر فوتوغرافي"],
+      ["area", "homeBio", "النبذة تحت الاسم", ""],
       ["text", "portalGo", "كلمة الدخول تحت كل خيار", "ادخل"],
       ["text", "homeFootBook", "رابط أسفل الرئيسية", "للحجز والتواصل"],
       ["photo", "heroPhoto", "صورة المشاركة عند إرسال رابط الموقع (لا تظهر في الصفحة)"]

@@ -229,6 +229,10 @@
       if (!Object.prototype.hasOwnProperty.call(TEXTS, k)) return;
       var v = String(TEXTS[k] == null ? "" : TEXTS[k]);
       if (v.trim() === "") { el.hidden = true; el.setAttribute("aria-hidden", "true"); }
+      else if (el.hasAttribute("data-lines")) {                 // كل سطر عنصر مستقل ليتوازن التفافه على الجوال
+        el.textContent = ""; el.hidden = false;
+        v.split(/\n+/).forEach(function (line) { var s = document.createElement("span"); s.textContent = line; el.appendChild(s); });
+      }
       else { el.textContent = v; el.hidden = false; }
     });
     document.querySelectorAll("[data-ph]").forEach(function (el) {
@@ -246,6 +250,7 @@
   function kashida(text, n) {
     if (n == null) n = KASHIDA;
     if (!n || !text) return text;
+    if (String(text).indexOf("ـ") > -1) return text;          // كشيدة مكتوبة يدويًا: نحترم مواضعها
     var t = new Array(n + 1).join("ـ");
     return String(text).split(/(\s+)/).map(function (w) {
       if (/\s/.test(w) || w.indexOf("ـ") > -1) return w;
@@ -262,7 +267,7 @@
     if (!el || el.getAttribute("data-split-done")) return;
     var orig = el.getAttribute("data-orig") || el.textContent.trim();
     el.setAttribute("data-orig", orig);
-    el.setAttribute("aria-label", orig);
+    el.setAttribute("aria-label", orig.replace(/ـ/g, ""));
     el.textContent = kashida(orig);
   }
 
@@ -270,7 +275,7 @@
     root.classList.remove("is-loading");
   }
 
-  document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = ar(new Date().getFullYear()); });
+  document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = ar(Math.max(2027, new Date().getFullYear())); });
   paintToggles();
 
   window.Site = {

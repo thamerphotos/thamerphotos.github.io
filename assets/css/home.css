@@ -48,6 +48,8 @@ html.home-calm .site-header.is-compact { background: transparent; border-color: 
 
 .home-name { margin: clamp(18px, 2.6vw, 30px) 0 0; font-family: var(--font-name); font-weight: var(--name-weight); font-size: calc(clamp(34px, 4.4vw, 62px) * var(--fs-home, 1)); line-height: 1.25; }
 .home-role { margin: 4px 0 0; font-size: clamp(15px, 1.2vw, 18px); color: var(--ink-2); }
+.home-bio { margin: clamp(14px, 1.6vw, 22px) 0 0; max-width: 62ch; font-size: clamp(15px, 1.25vw, 18px); line-height: 1.95; color: var(--ink-2); }
+.home-bio span { display: block; text-wrap: balance; }
 
 /* الخيارات الثلاثة */
 .choices { list-style: none; margin: clamp(36px, 5vw, 64px) 0 0; padding: 0; display: flex; justify-content: center; align-items: stretch; gap: 0; width: 100%; }
@@ -83,6 +85,7 @@ html.home-calm .site-header.is-compact { background: transparent; border-color: 
 @media (max-width: 760px) {
   .home { padding-bottom: 70px; }
   .seal { width: min(46vw, 190px); }
+  .home-bio { max-width: 290px; line-height: 1.7; }
   .choices { flex-direction: column; align-items: center; margin-top: 28px; }
   .choices li { max-width: 320px; width: 100%; }
   .choices li + li { border-inline-start: 0; border-top: 1px solid var(--line); }
