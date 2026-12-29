@@ -4,16 +4,16 @@
   "passwordHash": "057ba03d6c44104863dc7361fe4578965d1887360f90a0895882e58a6248fc86",
   "rememberUnlock": "session",
   "defaultTheme": "dark",
-  "homeBgOn": false,
-  "homeBgPhoto": "pmx7z971tbjcy",
-  "homeBgOpacity": 20,
+  "homeBgOn": true,
+  "homeBgPhoto": "pmy91brgzcgqw",
+  "homeBgOpacity": 60,
   "heroPhoto": "pmx2bypw924w3",
   "contactPhoto": "pmwkmm1c4z69d",
   "nameFont": "serif-display",
   "kashida": true,
   "kashidaLength": 5,
   "sizeCta": 40,
-  "contactMaintenance": true
+  "contactMaintenance": false
  },
  "texts": {
   "siteTitle": "ثامر الحربي — مصوّر فوتوغرافي",
@@ -91,6 +91,579 @@
   }
  ],
  "photos": [
+  {
+   "id": "pmy91brgzcgqw",
+   "section": "events",
+   "file": "events/pmy91brgzcgqw",
+   "w": 4024,
+   "h": 6048,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#dcd9f2"
+  },
+  {
+   "id": "pmy91bron5p29",
+   "section": "events",
+   "file": "events/pmy91bron5p29",
+   "w": 4024,
+   "h": 6048,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#efeff5"
+  },
+  {
+   "id": "pmy91brv57e45",
+   "section": "events",
+   "file": "events/pmy91brv57e45",
+   "w": 6048,
+   "h": 4032,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#595756"
+  },
+  {
+   "id": "pmy91brxy0ftz",
+   "section": "events",
+   "file": "events/pmy91brxy0ftz",
+   "w": 1200,
+   "h": 1127,
+   "widths": [
+    800,
+    1200
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#eef1fe"
+  },
+  {
+   "id": "pmy91btkbxt5s",
+   "section": "events",
+   "file": "events/pmy91btkbxt5s",
+   "w": 4024,
+   "h": 6048,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#e8effd"
+  },
+  {
+   "id": "pmy91btoquln5",
+   "section": "events",
+   "file": "events/pmy91btoquln5",
+   "w": 1320,
+   "h": 2868,
+   "widths": [
+    800,
+    1320
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#191a1b"
+  },
+  {
+   "id": "pmy91btqvc23s",
+   "section": "events",
+   "file": "events/pmy91btqvc23s",
+   "w": 1920,
+   "h": 2886,
+   "widths": [
+    800,
+    1600,
+    1920
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#59545b"
+  },
+  {
+   "id": "pmy91bttvnt64",
+   "section": "events",
+   "file": "events/pmy91bttvnt64",
+   "w": 6048,
+   "h": 4032,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#ecf6ff"
+  },
+  {
+   "id": "pmy91btxipo44",
+   "section": "events",
+   "file": "events/pmy91btxipo44",
+   "w": 6048,
+   "h": 4032,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#df6f83"
+  },
+  {
+   "id": "pmy91bu1hwqwv",
+   "section": "events",
+   "file": "events/pmy91bu1hwqwv",
+   "w": 4024,
+   "h": 6048,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#f7fbfe"
+  },
+  {
+   "id": "pmy91bu6wmw94",
+   "section": "events",
+   "file": "events/pmy91bu6wmw94",
+   "w": 6048,
+   "h": 4032,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#ccd7f5"
+  },
+  {
+   "id": "pmy91bua2l0od",
+   "section": "events",
+   "file": "events/pmy91bua2l0od",
+   "w": 6048,
+   "h": 4032,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#b28380"
+  },
+  {
+   "id": "pmy91budcgou0",
+   "section": "events",
+   "file": "events/pmy91budcgou0",
+   "w": 6048,
+   "h": 4032,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#46414d"
+  },
+  {
+   "id": "pmy91bugxbf4u",
+   "section": "events",
+   "file": "events/pmy91bugxbf4u",
+   "w": 3226,
+   "h": 4032,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#cdab74"
+  },
+  {
+   "id": "pmy91bulwuiik",
+   "section": "events",
+   "file": "events/pmy91bulwuiik",
+   "w": 6048,
+   "h": 4024,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#ad7a76"
+  },
+  {
+   "id": "pmy91bur88ulb",
+   "section": "events",
+   "file": "events/pmy91bur88ulb",
+   "w": 6048,
+   "h": 4024,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#75552d"
+  },
+  {
+   "id": "pmy91buvjw8ru",
+   "section": "events",
+   "file": "events/pmy91buvjw8ru",
+   "w": 6048,
+   "h": 4032,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#3b3d4b"
+  },
+  {
+   "id": "pmy91buyq5upn",
+   "section": "events",
+   "file": "events/pmy91buyq5upn",
+   "w": 2893,
+   "h": 2022,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#92515f"
+  },
+  {
+   "id": "pmy91bv2jebao",
+   "section": "events",
+   "file": "events/pmy91bv2jebao",
+   "w": 6048,
+   "h": 4032,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#e3e8fc"
+  },
+  {
+   "id": "pmy91bv4xo0ni",
+   "section": "events",
+   "file": "events/pmy91bv4xo0ni",
+   "w": 1320,
+   "h": 2868,
+   "widths": [
+    800,
+    1320
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#232326"
+  },
+  {
+   "id": "pmy91bv6ujhbs",
+   "section": "events",
+   "file": "events/pmy91bv6ujhbs",
+   "w": 6048,
+   "h": 4032,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#ecf3ff"
+  },
+  {
+   "id": "pmy91bv9s4zlc",
+   "section": "events",
+   "file": "events/pmy91bv9s4zlc",
+   "w": 3219,
+   "h": 4024,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#b58068"
+  },
+  {
+   "id": "pmy91bvexalrr",
+   "section": "events",
+   "file": "events/pmy91bvexalrr",
+   "w": 6048,
+   "h": 4024,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#191818"
+  },
+  {
+   "id": "pmy91bvisk5z8",
+   "section": "events",
+   "file": "events/pmy91bvisk5z8",
+   "w": 6048,
+   "h": 4032,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#22252c"
+  },
+  {
+   "id": "pmy91bvlrtlfr",
+   "section": "events",
+   "file": "events/pmy91bvlrtlfr",
+   "w": 6048,
+   "h": 4032,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#cadffe"
+  },
+  {
+   "id": "pmy91bvo72dlo",
+   "section": "events",
+   "file": "events/pmy91bvo72dlo",
+   "w": 2268,
+   "h": 4032,
+   "widths": [
+    800,
+    1600,
+    2268
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#f9fefe"
+  },
+  {
+   "id": "pmy91bvtycib1",
+   "section": "events",
+   "file": "events/pmy91bvtycib1",
+   "w": 6048,
+   "h": 4024,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#b9aead"
+  },
+  {
+   "id": "pmy91bvy5vied",
+   "section": "events",
+   "file": "events/pmy91bvy5vied",
+   "w": 5551,
+   "h": 3646,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#ac7778"
+  },
+  {
+   "id": "pmy91bw34j8k4",
+   "section": "events",
+   "file": "events/pmy91bw34j8k4",
+   "w": 6048,
+   "h": 4032,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#271517"
+  },
+  {
+   "id": "pmy91bw7fsx4k",
+   "section": "events",
+   "file": "events/pmy91bw7fsx4k",
+   "w": 6048,
+   "h": 4032,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#eeeef5"
+  },
+  {
+   "id": "pmy91bwcg21xk",
+   "section": "events",
+   "file": "events/pmy91bwcg21xk",
+   "w": 6048,
+   "h": 4032,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#9c6272"
+  },
+  {
+   "id": "pmy91bwghze13",
+   "section": "events",
+   "file": "events/pmy91bwghze13",
+   "w": 5557,
+   "h": 3815,
+   "widths": [
+    800,
+    1600,
+    2400
+   ],
+   "fmt": "jpg",
+   "title": "",
+   "alt": "",
+   "home": false,
+   "feature": false,
+   "color": "#27262c"
+  },
   {
    "id": "pmxadynq7793c",
    "section": "events",
@@ -1107,7 +1680,7 @@
  "share": {
   "home": "pmx2bypw924w3",
   "contact": "pmwkmm1c4z69d",
-  "events": "pmxadynq7793c",
+  "events": "pmy91brgzcgqw",
   "portraits": "pmx7z97vemzmb",
   "commercial": "r01"
  }
