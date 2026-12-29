@@ -72,7 +72,7 @@
    "id": "events",
    "title": "المناسبات",
    "description": "الزواجات والمناسبات ",
-   "cover": "w16",
+   "cover": "",
    "locked": false,
    "passwordHash": "573490eccdc6a8a19879983c265a7ef41331157f13914a2dcd7ccb2eb8eb2528",
    "effect": "bokeh",
@@ -127,18 +127,6 @@
    "color": "#ead9da"
   },
   {
-   "id": "w14",
-   "section": "events",
-   "file": "wedding/w14",
-   "w": 4024,
-   "h": 6048,
-   "title": "",
-   "alt": "",
-   "home": true,
-   "feature": false,
-   "color": "#6a533b"
-  },
-  {
    "id": "pmx9kdztyvbfk",
    "section": "commercial",
    "file": "commercial/pmx9kdztyvbfk",
@@ -155,24 +143,6 @@
    "home": false,
    "feature": false,
    "color": "#46414b"
-  },
-  {
-   "id": "pmxadyjsqi0v9",
-   "section": "events",
-   "file": "events/pmxadyjsqi0v9",
-   "w": 6048,
-   "h": 4024,
-   "widths": [
-    800,
-    1600,
-    2400
-   ],
-   "fmt": "jpg",
-   "title": "",
-   "alt": "",
-   "home": false,
-   "feature": false,
-   "color": "#f7f3eb"
   },
   {
    "id": "pmx9kdzze77hu",
@@ -397,18 +367,6 @@
    "color": "#97958e"
   },
   {
-   "id": "w16",
-   "section": "events",
-   "file": "wedding/w16",
-   "w": 6048,
-   "h": 4024,
-   "title": "",
-   "alt": "",
-   "home": true,
-   "feature": false,
-   "color": "#837a71"
-  },
-  {
    "id": "e02",
    "section": "commercial",
    "file": "events/e02",
@@ -419,60 +377,6 @@
    "home": false,
    "feature": false,
    "color": "#7c3f93"
-  },
-  {
-   "id": "pmx9gl2oshbu8",
-   "section": "events",
-   "file": "portraits/pmx9gl2oshbu8",
-   "w": 1920,
-   "h": 1277,
-   "widths": [
-    800,
-    1600,
-    1920
-   ],
-   "fmt": "jpg",
-   "title": "",
-   "alt": "",
-   "home": false,
-   "feature": false,
-   "color": "#ebaf80"
-  },
-  {
-   "id": "pmx9gl2q8y1xx",
-   "section": "events",
-   "file": "portraits/pmx9gl2q8y1xx",
-   "w": 1920,
-   "h": 1277,
-   "widths": [
-    800,
-    1600,
-    1920
-   ],
-   "fmt": "jpg",
-   "title": "",
-   "alt": "",
-   "home": false,
-   "feature": false,
-   "color": "#dca59a"
-  },
-  {
-   "id": "pmx9gl2rtgh2p",
-   "section": "events",
-   "file": "portraits/pmx9gl2rtgh2p",
-   "w": 1920,
-   "h": 1277,
-   "widths": [
-    800,
-    1600,
-    1920
-   ],
-   "fmt": "jpg",
-   "title": "",
-   "alt": "",
-   "home": false,
-   "feature": false,
-   "color": "#3e2b08"
   },
   {
    "id": "pmx9h3o755lil",
@@ -491,114 +395,6 @@
    "home": false,
    "feature": false,
    "color": "#eef6fd"
-  },
-  {
-   "id": "pmx9gl4l2esto",
-   "section": "events",
-   "file": "portraits/pmx9gl4l2esto",
-   "w": 1920,
-   "h": 1277,
-   "widths": [
-    800,
-    1600,
-    1920
-   ],
-   "fmt": "jpg",
-   "title": "",
-   "alt": "",
-   "home": false,
-   "feature": false,
-   "color": "#d2a39b"
-  },
-  {
-   "id": "pmx9gl4ttaqce",
-   "section": "events",
-   "file": "portraits/pmx9gl4ttaqce",
-   "w": 1920,
-   "h": 1277,
-   "widths": [
-    800,
-    1600,
-    1920
-   ],
-   "fmt": "jpg",
-   "title": "",
-   "alt": "",
-   "home": false,
-   "feature": false,
-   "color": "#7f7c73"
-  },
-  {
-   "id": "pmx9gl4xpmai3",
-   "section": "events",
-   "file": "portraits/pmx9gl4xpmai3",
-   "w": 1920,
-   "h": 1277,
-   "widths": [
-    800,
-    1600,
-    1920
-   ],
-   "fmt": "jpg",
-   "title": "",
-   "alt": "",
-   "home": false,
-   "feature": false,
-   "color": "#feffff"
-  },
-  {
-   "id": "pmx9h0aoj57kz",
-   "section": "events",
-   "file": "portraits/pmx9h0aoj57kz",
-   "w": 6048,
-   "h": 4032,
-   "widths": [
-    800,
-    1600,
-    2400
-   ],
-   "fmt": "jpg",
-   "title": "",
-   "alt": "",
-   "home": false,
-   "feature": false,
-   "color": "#d6cfd6"
-  },
-  {
-   "id": "pmx9hq66ji6va",
-   "section": "events",
-   "file": "portraits/pmx9hq66ji6va",
-   "w": 6048,
-   "h": 4032,
-   "widths": [
-    800,
-    1600,
-    2400
-   ],
-   "fmt": "jpg",
-   "title": "",
-   "alt": "",
-   "home": false,
-   "feature": false,
-   "color": "#260e08"
-  },
-  {
-   "id": "pmx9hpa7l2p6v",
-   "section": "events",
-   "file": "portraits/pmx9hpa7l2p6v",
-   "w": 6048,
-   "h": 4032,
-   "widths": [
-    800,
-    1600,
-    2400
-   ],
-   "fmt": "jpg",
-   "title": "",
-   "alt": "",
-   "home": false,
-   "feature": false,
-   "color": "#4f3831"
   },
   {
    "id": "pmx9ivzb0qr3n",
@@ -937,30 +733,6 @@
    "color": "#9f8cb2"
   },
   {
-   "id": "w04",
-   "section": "events",
-   "file": "wedding/w04",
-   "w": 6048,
-   "h": 4032,
-   "title": "",
-   "alt": "",
-   "home": true,
-   "feature": false,
-   "color": "#7f655a"
-  },
-  {
-   "id": "p09",
-   "section": "events",
-   "file": "portrait/p09",
-   "w": 6048,
-   "h": 4024,
-   "title": "",
-   "alt": "رجل مسن بلحية بيضاء يبتسم",
-   "home": true,
-   "feature": false,
-   "color": "#c8969f"
-  },
-  {
    "id": "e06",
    "section": "commercial",
    "file": "events/e06",
@@ -971,47 +743,6 @@
    "home": true,
    "feature": false,
    "color": "#4c3561"
-  },
-  {
-   "id": "w06",
-   "section": "events",
-   "file": "wedding/w06",
-   "w": 4032,
-   "h": 6048,
-   "title": "",
-   "alt": "صورة طولية للعريس تحت ثريات القاعة",
-   "home": false,
-   "feature": false,
-   "color": "#907e74"
-  },
-  {
-   "id": "w17",
-   "section": "events",
-   "file": "wedding/w17",
-   "w": 1920,
-   "h": 1277,
-   "widths": [
-    800,
-    1600,
-    1920
-   ],
-   "title": "",
-   "alt": "ضيف يضحك بالغترة البيضاء والبشت",
-   "home": false,
-   "feature": false,
-   "color": "#bda595"
-  },
-  {
-   "id": "w12",
-   "section": "events",
-   "file": "wedding/w12",
-   "w": 6048,
-   "h": 4024,
-   "title": "",
-   "alt": "العريس يبتسم للضيوف أمام جدار رخامي أخضر",
-   "home": true,
-   "feature": false,
-   "color": "#8a8c7b"
   },
   {
    "id": "e11",
@@ -1038,18 +769,6 @@
    "color": "#6a5450"
   },
   {
-   "id": "p07",
-   "section": "events",
-   "file": "portrait/p07",
-   "w": 6048,
-   "h": 4024,
-   "title": "",
-   "alt": "رجل مبتسم بالشماغ والبشت",
-   "home": false,
-   "feature": false,
-   "color": "#a3876e"
-  },
-  {
    "id": "r02",
    "section": "commercial",
    "file": "realestate/r02",
@@ -1074,18 +793,6 @@
    "color": "#a47a5f"
   },
   {
-   "id": "p11",
-   "section": "events",
-   "file": "portrait/p11",
-   "w": 6048,
-   "h": 4032,
-   "title": "",
-   "alt": "شاب مبتسم بالشماغ في الحفل",
-   "home": false,
-   "feature": false,
-   "color": "#846a6f"
-  },
-  {
    "id": "r06",
    "section": "commercial",
    "file": "realestate/r06",
@@ -1096,18 +803,6 @@
    "home": false,
    "feature": false,
    "color": "#7f7a72"
-  },
-  {
-   "id": "w18",
-   "section": "events",
-   "file": "wedding/w18",
-   "w": 6048,
-   "h": 4024,
-   "title": "",
-   "alt": "العريس بجوار العلم وزهور الأوركيد البيضاء",
-   "home": false,
-   "feature": false,
-   "color": "#a8a59e"
   },
   {
    "id": "r09",
@@ -1412,7 +1107,7 @@
  "share": {
   "home": "pmx2bypw924w3",
   "contact": "pmwkmm1c4z69d",
-  "events": "w16",
+  "events": "pmxadynq7793c",
   "portraits": "pmx7z97vemzmb",
   "commercial": "r01"
  }
