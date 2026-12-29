@@ -479,6 +479,7 @@
         '<div class="pick-row">' + (s.shareImage ? '<img alt="" src="' + esc(shareUploads[s.id] ? shareUploads[s.id].url : "../" + s.shareImage) + '">' : '<span class="muted small">بدون: تُصنع تلقائيًا من صورة الغلاف</span>') +
         '<label class="btn small" style="cursor:pointer;flex:none">' + (s.shareImage ? "تغيير" : "رفع تصميم") + '<input type="file" accept="image/*" hidden data-share-upload></label>' +
         (s.shareImage ? '<button class="icon-btn del" type="button" data-share-remove>إزالة</button>' : "") + "</div></div>" +
+        '<label class="check"><input type="checkbox" data-s="maintenance"' + (s.maintenance ? " checked" : "") + "> تحت الصيانة (القسم مغلق مؤقتًا، وكلمة المرور والصور محفوظة)</label>" +
         '<div class="two">' +
         '<label class="check" style="align-self:end"><input type="checkbox" data-s="locked"' + (s.locked ? " checked" : "") + "> محمي بكلمة مرور</label>" +
         '<label class="field">كلمة مرور جديدة' + (s.passwordHash ? " (اتركها فارغة للإبقاء على الحالية)" : "") +
@@ -524,6 +525,12 @@
       ["text", "sectionIndexLabel", "كلمة «قسم» أعلى الغلاف", "قسم"],
       ["text", "scrollHint", "عبارة «مرّر للاستكشاف» على الغلاف", "مرّر للاستكشاف"]
     ] },
+    { title: "شاشة الصيانة", items: [
+      ["text", "maintEyebrow", "السطر الصغير أعلى الشاشة", "تحت التحديث"],
+      ["area", "maintText", "النص للزائر", "جالسين نحدّث الأعمال عشان نطلع بأحلى جودة"],
+      ["text", "maintButton", "زر التواصل (امسحه لإخفائه)", "للحجز والتواصل"],
+      ["text", "maintGo", "كلمة الدخول في الرئيسية للقسم المغلق", "قريبًا"]
+    ], hint: "تشغيلها لكل قسم من تبويب «الأقسام»، ولصفحة الحجز أو الموقع كامل من «الإعدادات»." },
     { title: "شاشة كلمة المرور", items: [
       ["text", "gateEyebrow", "السطر الصغير أعلى الشاشة", "قسم خاص"],
       ["area", "gateText", "النص للزائر", "هذا القسم خاص بأصحابه. أدخل كلمة المرور التي وصلتك للدخول."],
@@ -626,6 +633,10 @@
   function viewSettings() {
     var st = data.settings;
     return '<div class="cards">' +
+      '<div class="card"><h3>الصيانة</h3>' +
+      '<p class="hint">تظهر للزائر شاشة الصيانة بدل الصفحة. صيانة كل قسم من تبويب «الأقسام»، ونص الشاشة من «النصوص».</p>' +
+      '<label class="check"><input type="checkbox" data-st="contactMaintenance"' + (st.contactMaintenance ? " checked" : "") + "> صفحة الحجز تحت الصيانة</label>" +
+      '<label class="check"><input type="checkbox" data-st="siteMaintenance"' + (st.siteMaintenance ? " checked" : "") + "> الموقع كامل تحت الصيانة (بما فيه الرئيسية)</label></div>" +
       '<div class="card"><h3>قفل الموقع كاملًا</h3>' +
       '<p class="hint">عند التفعيل يطلب الموقع كلمة مرور قبل عرض أي صفحة (بما فيها الرئيسية)، إضافة لكلمات مرور الأقسام.</p>' +
       '<label class="check"><input type="checkbox" data-st="passwordProtection"' + (st.passwordProtection ? " checked" : "") + "> تفعيل كلمة مرور للموقع كاملًا</label>" +
@@ -807,6 +818,7 @@
         }, function () { toast("تعذّر قراءة الصورة. جرّب JPEG.", true); });
         return;
       }
+      if (k === "maintenance") { s.maintenance = t.checked; changed(); return; }
       if (k === "locked") {
         s.locked = t.checked;
         if (t.checked && !s.passwordHash) toast("اكتب كلمة مرور لهذا القسم.", true);

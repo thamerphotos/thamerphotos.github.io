@@ -72,15 +72,16 @@
     var list = $("[data-choices]");
     data.sections.forEach(function (s, i) {
       var li = document.createElement("li");
+      var go = s.maintenance ? Site.t("maintGo", "قريبًا") : Site.t("portalGo", "ادخل");
       li.setAttribute("data-in", ""); li.style.setProperty("--in", (0.55 + i * 0.12) + "s");
       li.innerHTML = '<a class="choice"><span class="choice-num"></span><span class="choice-title"></span><span class="choice-line"></span><span class="choice-go"><span></span> <span aria-hidden="true">←</span></span></a>';
       var a = li.querySelector("a");
       a.href = encodeURIComponent(s.id) + "/";
-      a.setAttribute("data-cursor", Site.t("portalGo", "ادخل"));
+      a.setAttribute("data-cursor", go);
       text(a.querySelector(".choice-num"), Site.pad(i + 1));
       var t = a.querySelector(".choice-title"); t.textContent = Site.kashida(s.title); t.setAttribute("aria-label", s.title);
       text(a.querySelector(".choice-line"), s.description);
-      text(a.querySelector(".choice-go span"), Site.t("portalGo", "ادخل"));
+      text(a.querySelector(".choice-go span"), go);
       list.appendChild(li);
     });
     Site.show();
@@ -104,6 +105,7 @@
       Site.show(); return;
     }
     var sfx = Site.t("shareSuffix", "المصور ثامر الحربي"); document.title = sfx ? s.title + " - " + sfx : s.title;
+    if (s.maintenance) { Site.maintenance(data, { title: s.title, homeLink: true }); return; }
     var gate = s.locked
       ? Site.requirePassword({
           key: "ta-unlock-sec-" + s.id, hash: s.passwordHash, remember: data.settings.rememberUnlock,
@@ -132,6 +134,7 @@
     instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r=".9" fill="currentColor" stroke="none"/></svg>'
   };
   function contact(data) {
+    if (data.settings.contactMaintenance) { Site.maintenance(data, { title: Site.t("contactEyebrow", "") || "للحجز والتواصل", homeLink: true }); return; }
     var C = data.contact, T = data.texts;
     var wa = C.whatsapp ? "https://wa.me/" + String(C.whatsapp).replace(/\D/g, "") + (C.whatsappMessage ? "?text=" + encodeURIComponent(C.whatsappMessage) : "") : "";
     var waShow = C.whatsappDisplay || (C.whatsapp ? "+" + String(C.whatsapp).replace(/\D/g, "") : "");

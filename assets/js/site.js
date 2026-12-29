@@ -168,6 +168,36 @@
     });
   }
 
+  /* ── شاشة الصيانة ──────────────────────────────────────────────────────
+     تُعرض مكان الصفحة، ولا تمس كلمة المرور: عند إيقاف الصيانة يرجع كل شيء كما كان.
+     الوعد لا يكتمل عمدًا حتى لا يُحمَّل محتوى الصفحة خلفها.                  */
+  function maintenance(data, opts) {
+    root.classList.add("is-locked");
+    var gate = document.createElement("section");
+    gate.className = "gate gate-maint";
+    gate.setAttribute("aria-labelledby", "gate-title");
+    gate.innerHTML =
+      (opts.homeLink ? '<a class="gate-home" href="index.html"></a>' : "") +
+      '<button class="theme-toggle" type="button" data-theme-toggle><span class="dot" aria-hidden="true"></span><span class="label"></span></button>' +
+      '<span class="logo-mark" role="img" aria-label="شعار ثامر الحربي"></span>' +
+      '<p class="eyebrow"></p><h1 id="gate-title"></h1><p class="gate-text"></p><a class="btn"></a>';
+    function put(sel, v) { var el = gate.querySelector(sel); if (!el) return; if (v) el.textContent = v; else el.remove(); }
+    put(".gate-home", t("gateHome", "→ الرئيسية"));
+    put(".eyebrow", t("maintEyebrow", "تحت التحديث"));
+    var h = gate.querySelector("h1"); h.textContent = kashida(opts.title); h.setAttribute("aria-label", opts.title);
+    put(".gate-text", t("maintText", "جالسين نحدّث الأعمال عشان نطلع بأحلى جودة"));
+    // زر التواصل: صفحة الحجز، وإن كانت هي نفسها مغلقة فواتساب مباشرة
+    var wa = String(data.contact.whatsapp || "").replace(/\D/g, "");
+    var closed = data.settings.siteMaintenance || data.settings.contactMaintenance;
+    var btn = gate.querySelector(".btn"), label = t("maintButton", "للحجز والتواصل");
+    if (!label || (closed && !wa)) btn.remove();
+    else { btn.textContent = label; btn.href = closed ? "https://wa.me/" + wa : "contact.html"; }
+    document.body.appendChild(gate);
+    paintToggles();
+    show();
+    return new Promise(function () {});
+  }
+
   /* ── تحميل البيانات ────────────────────────────────────────────────────── */
   var dataPromise = fetch("data/site.json", { cache: "no-cache" })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
@@ -201,6 +231,9 @@
     fillTexts(data);
     KASHIDA = st.kashida === false ? 0 : (+st.kashidaLength || 2);
     document.querySelectorAll("[data-kashida]").forEach(applyKashida);
+
+    // صيانة الموقع كاملًا (اختياري)
+    if (data.settings.siteMaintenance) return maintenance(data, { title: data.texts.homeTitle || "ثامر الحربي" });
 
     // حماية الموقع كاملًا (اختياري)
     if (data.settings.passwordProtection) {
@@ -279,7 +312,7 @@
   paintToggles();
 
   window.Site = {
-    ready: ready, loaded: dataPromise, show: show, kashida: kashida, applyKashida: applyKashida, requirePassword: requirePassword, sha256: sha256,
+    ready: ready, loaded: dataPromise, show: show, kashida: kashida, applyKashida: applyKashida, requirePassword: requirePassword, maintenance: maintenance, sha256: sha256,
     sources: sources, ar: ar, pad: pad, photoWord: photoWord, t: t
   };
 })();

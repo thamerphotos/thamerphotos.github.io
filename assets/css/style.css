@@ -289,6 +289,8 @@ html.is-locked main, html.is-locked .site-footer { visibility: hidden; }
 .btn[disabled] { opacity: .45; cursor: not-allowed; }
 .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
 .gate .btn { margin-top: 8px; }
+.gate-maint .gate-text { font-size: clamp(17px, 1.5vw, 20px); line-height: 1.9; text-wrap: balance; }
+a.btn { display: inline-flex; align-items: center; justify-content: center; }
 .gate-error { min-height: 1.6em; margin: 4px 0 0; font-size: 15px; color: var(--danger); }
 .gate.shake .gate-form { animation: shake .5s var(--ease); }
 .gate .theme-toggle { position: absolute; top: 26px; left: var(--gutter); }

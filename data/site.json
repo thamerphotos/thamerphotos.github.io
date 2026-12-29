@@ -59,6 +59,7 @@
    "description": " صور شخصيه وللعمل",
    "cover": "",
    "locked": false,
+   "maintenance": true,
    "passwordHash": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
    "effect": "spotlight",
    "portalImage": ""
@@ -79,6 +80,7 @@
    "description": "العقارات والمعارض، وحملات العلامات التجارية",
    "cover": "r01",
    "locked": false,
+   "maintenance": true,
    "passwordHash": "e59b5bbdf74688ae7ac4ad15cc621c75a8be1392962eeefdeefc24d15891387a",
    "effect": "lines",
    "portalImage": ""
