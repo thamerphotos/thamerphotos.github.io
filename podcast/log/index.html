@@ -6,13 +6,14 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/podcast/assets/icon.png"><link rel="apple-touch-icon" href="/podcast/assets/icon.png">
-<link rel="stylesheet" href="/podcast/assets/site.css?v=e6c5ccea">
+<link rel="stylesheet" href="/podcast/assets/site.css?v=008c09e6">
 <title>تسجيل جلسة</title>
 </head>
 <body>
 <main hidden>
 <style>
 .f{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px;align-items:center;margin-top:8px}
+.du{display:grid;grid-template-columns:1fr 1fr;gap:8px}.du label{display:flex;align-items:center;gap:6px;font-size:15px}.du input{min-width:0;flex:1;width:100%;padding-inline:8px}
 #now{font-weight:600;margin-top:2px}
 summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid var(--line)}details>div{padding-bottom:16px}
 </style>
@@ -24,6 +25,7 @@ summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid var(--line
 <label class="f"><span>المكان</span><input id="f-loc" placeholder="اسم الاستوديو والحي"></label>
 <label class="f"><span>الحلقة</span><input id="f-ep" placeholder="اختياري"></label>
 <label class="f"><span>بداية الجلسة</span><input id="f-st" type="time"></label>
+<div class="f" role="group" aria-labelledby="dl"><span id="dl">مدة التصوير</span><div class="du"><label><input id="dh" type="number" inputmode="numeric" min="0" max="99" placeholder="0">ساعة</label><label><input id="dm" type="number" inputmode="numeric" min="0" max="59" placeholder="0">دقيقة</label></div></div>
 <details><summary>جلسة بتاريخ ثاني؟</summary><div><label class="f"><span>التاريخ والوقت</span><input id="f-at" type="datetime-local"></label></div></details>
 <style>
 .c{display:grid;grid-template-columns:44px 1fr;align-items:center;border-bottom:1px solid var(--line)}.c label{padding:11px 0;cursor:pointer}
@@ -43,11 +45,11 @@ summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid var(--line
 <style>#bar{position:fixed;inset-inline:0;bottom:0;background:#fff;border-top:1px solid #111;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}#bar div{max-width:648px;margin:auto}#msg{font-size:15px;padding-bottom:6px}</style>
 <div id="bar"><div><p id="msg" role="status" hidden></p><button id="save" class="b">احفظ الجلسة</button><button id="cancel" style="margin-top:8px" hidden>إلغاء التعديل</button></div></div>
 <script type="module">
-import '../assets/fonts.js?v=e6c5ccea';
-import {CARD,OUT,LIGHT,REQ,esc,full} from '../assets/common.js?v=e6c5ccea';
-import {rid,why,list as load,write} from '../assets/store.js?v=e6c5ccea';
-import {prepare,upload,url} from '../assets/photos.js?v=e6c5ccea';
-import {unlock} from '../assets/lock.js?v=e6c5ccea';
+import '../assets/fonts.js?v=008c09e6';
+import {CARD,OUT,LIGHT,REQ,esc,full} from '../assets/common.js?v=008c09e6';
+import {rid,why,list as load,write} from '../assets/store.js?v=008c09e6';
+import {prepare,upload,url} from '../assets/photos.js?v=008c09e6';
+import {unlock} from '../assets/lock.js?v=008c09e6';
 const $=i=>document.getElementById(i),KEY='shoot-log-draft',F=['day','loc','ep','st','at','note'],K=CARD.flatMap(c=>c[1]);
 const blank=()=>({day:'1',v:{},o:{},p:[],x:[]});
 let s=blank(),rows=[],all=[],busy=false,force=false;
@@ -55,8 +57,11 @@ const draft=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
 const say=t=>{$('msg').hidden=!t;$('msg').textContent=t};
 $('out').innerHTML=OUT.map((t,i)=>`<div class="c"><input type="checkbox" id="o${i}"><label for="o${i}">${t}</label></div>`).join('');
 $('card').innerHTML=CARD.map(([t,f])=>`<details><summary>${t}</summary><div>${f.map(([k,l,p,h])=>`<label class="f"><span>${l}</span>${Array.isArray(p)?`<select id="v-${k}"><option value="">اختر</option>${p.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input id="v-${k}" placeholder="${esc(h||p)}">`}</label>`).join('')}</div></details>`).join('');
-function show(){marks();pics();lamps();F.forEach(k=>$('f-'+k).value=s[k]||'');K.forEach(([k])=>$('v-'+k).value=s.v[k]||'');OUT.forEach((_,i)=>$('o'+i).checked=!!s.o[i]);$('save').textContent=s.id?'احفظ التعديل':'احفظ الجلسة';force=false;$('cancel').hidden=!s.id;$('ed0').textContent=s.id?'تعدّل الآن جلسة محفوظة: '+full(new Date(s.ts)):'اليوم والوقت يتسجلون لحالهم وقت الحفظ.'}
-const has=()=>!!(s.note||s.ep||s.st||s.p.length||s.x.some(x=>Object.values(x).some(Boolean))||Object.values(s.v).some(Boolean)||Object.values(s.o).some(Boolean));
+// المدة تنحفظ بالدقايق
+const num=i=>Math.max(0,Math.floor(+$(i).value||0));
+$('dh').oninput=$('dm').oninput=()=>{const m=Math.min(num('dh')*60+num('dm'),5999);s.du=m?String(m):'';touch()};
+function show(){const d=+s.du||0;$('dh').value=Math.floor(d/60)||'';$('dm').value=d%60||'';marks();pics();lamps();F.forEach(k=>$('f-'+k).value=s[k]||'');K.forEach(([k])=>$('v-'+k).value=s.v[k]||'');OUT.forEach((_,i)=>$('o'+i).checked=!!s.o[i]);$('save').textContent=s.id?'احفظ التعديل':'احفظ الجلسة';force=false;$('cancel').hidden=!s.id;$('ed0').textContent=s.id?'تعدّل الآن جلسة محفوظة: '+full(new Date(s.ts)):'اليوم والوقت يتسجلون لحالهم وقت الحفظ.'}
+const has=()=>!!(s.note||s.ep||s.st||s.du||s.p.length||s.x.some(x=>Object.values(x).some(Boolean))||Object.values(s.v).some(Boolean)||Object.values(s.o).some(Boolean));
 // الخانات المهمة: حمراء دايم. العلامة * والعدّاد للي باقي ما تعبّى، وما تمنع الحفظ
 function marks(){let all=0;const mark=(el,on)=>{el.classList.add('imp');el.classList.toggle('need',on);all+=on};
   for(const k of ['day','loc'])mark($('f-'+k).parentElement,!String(s[k]||'').trim());
@@ -87,7 +92,7 @@ $('save').onclick=async()=>{
   // نفس الرقم مع كل إعادة محاولة، عشان ما تنحفظ الجلسة مرتين لو ضاع الرد
   s.rid||=rid();if(!s.id)s.nid||='s'+Date.now();draft();
   const at=s.at?new Date(s.at).getTime():0,id=s.id||s.nid,data={ts:at||s.ts||Date.now(),v:s.v,o:s.o,p:s.p,x:s.x};
-  for(const k of ['day','loc','ep','st','note'])if(s[k])data[k]=s[k];
+  for(const k of ['day','loc','ep','st','du','note'])if(s[k])data[k]=s[k];
   try{
     for(const [i,x] of s.p.entries())if(!x.s){say(`نرفع الصور: ${i+1} من ${s.p.length}…`);await upload(x);draft()}
     say('جاري الحفظ…');await write({id,rid:s.rid,base:s.base||null,action:'save',data,force});

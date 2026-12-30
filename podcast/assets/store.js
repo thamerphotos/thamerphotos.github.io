@@ -99,7 +99,7 @@ function clean(kind, d) {
   if (kind === 'scripts') return str(d.title, 200) && str(d.text, 200000) && d.text.trim() ? { title: d.title, text: d.text } : null;
   if (!isObj(d.v) || !isObj(d.o) || !Number.isFinite(d.ts) || Number.isNaN(new Date(d.ts).getTime())) return null;
   const out = { v: {}, o: {}, ts: d.ts };
-  for (const [k, max] of [['day', 5], ['loc', 300], ['ep', 300], ['st', 20], ['note', 20000]]) { if (d[k] == null) continue; if (!str(d[k], max)) return null; out[k] = d[k]; }
+  for (const [k, max] of [['day', 5], ['loc', 300], ['ep', 300], ['st', 20], ['du', 4], ['note', 20000]]) { if (d[k] == null) continue; if (!str(d[k], max)) return null; out[k] = d[k]; }
   for (const [k, v] of Object.entries(d.v)) { if (!/^[a-z0-9]{1,8}$/.test(k) || !str(v, 1000)) return null; out.v[k] = v; }
   for (const [k, v] of Object.entries(d.o)) { if (!/^\d{1,2}$/.test(k) || typeof v !== 'boolean') return null; out.o[k] = v; }
   if (d.x?.length) { // إضاءات ثانية: الاسم، القوة، اللون، المكان
