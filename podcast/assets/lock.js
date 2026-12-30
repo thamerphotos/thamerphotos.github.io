@@ -1,5 +1,5 @@
 // شاشة الدخول المشتركة. تنتهي لما يكون السجل مفتوح وجاهز.
-import { connect, locked, lockNow, openPin, session, setup, why } from './store.js?v=c31b3b6a';
+import { connect, locked, lockNow, openPin, session, setup, why } from './store.js?v=a62105a0';
 const STEPS = `<ol>
 <li>وأنت داخل بحساب <b>thamerphotos</b>، افتح <a href="https://github.com/new?name=podcast-data&visibility=private" target="_blank" rel="noopener">صفحة مستودع جديد</a>. تأكد إن الاسم <bdi>podcast-data</bdi> واختر <b>Private</b>، ثم <b>Create repository</b>.</li>
 <li>افتح <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">رموز الوصول</a>، اضغط رمز <b>thamer</b> ثم <b>Edit</b>.</li>

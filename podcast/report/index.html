@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/podcast/assets/icon.png"><link rel="apple-touch-icon" href="/podcast/assets/icon.png">
-<link rel="stylesheet" href="/podcast/assets/site.css?v=c31b3b6a">
+<link rel="stylesheet" href="/podcast/assets/site.css?v=a62105a0">
 <title>تقرير الجلسة</title>
 <style>
 main{max-width:860px;padding-bottom:60px}
@@ -19,7 +19,7 @@ main{max-width:860px;padding-bottom:60px}
 #sheet table{width:100%;border-collapse:collapse}
 #sheet td,#sheet th{text-align:start;padding:4px 0;border-bottom:1px solid var(--line);vertical-align:top;font-weight:400;overflow-wrap:anywhere}
 #sheet th{width:44%;color:var(--soft);padding-inline-end:10px}#sheet tr{break-inside:avoid}
-#outs th{width:80%}#sheet .no{color:var(--soft)}#sheet td.no{font-style:normal}
+#outs th{width:80%}#sheet .imp th,#sheet .imp .no{color:#c4122b;-webkit-print-color-adjust:exact;print-color-adjust:exact}#sheet .no{color:var(--soft)}#sheet td.no{font-style:normal}
 #cams,#outs{display:grid;align-items:start;grid-template-columns:1fr 1fr;gap:0 28px}
 #ph{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}#ph img{display:block;width:100%;height:auto;max-height:110mm;object-fit:contain;object-position:top;break-inside:avoid;page-break-inside:avoid}
 #note{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -41,11 +41,11 @@ main{max-width:860px;padding-bottom:60px}
 <article id="sheet" hidden></article>
 </main>
 <script type="module">
-import {fontReady,pickFonts} from '../assets/fonts.js?v=c31b3b6a';
-import {CARD,OUT,LIGHT,esc,dt} from '../assets/common.js?v=c31b3b6a';
-import {list,why} from '../assets/store.js?v=c31b3b6a';
-import {bytes,url} from '../assets/photos.js?v=c31b3b6a';
-import {unlock} from '../assets/lock.js?v=c31b3b6a';
+import {fontReady,pickFonts} from '../assets/fonts.js?v=a62105a0';
+import {CARD,OUT,LIGHT,REQ,esc,dt} from '../assets/common.js?v=a62105a0';
+import {list,why} from '../assets/store.js?v=a62105a0';
+import {bytes,url} from '../assets/photos.js?v=a62105a0';
+import {unlock} from '../assets/lock.js?v=a62105a0';
 await unlock();
 const $=i=>document.getElementById(i),NONE='ما انكتب';
 let rows=[],r=null,font=await fontReady;
@@ -55,8 +55,8 @@ $('ff').onchange=async()=>{try{const g=await pickFonts([...$('ff').files]);font=
 const day=x=>dt(new Date(x.ts),{weekday:'long',day:'numeric',month:'long',year:'numeric'}),time=x=>dt(new Date(x.ts),{hour:'numeric',minute:'2-digit'});
 const name=x=>`تقرير اليوم ${x.day}${x.ep?' - '+x.ep:''}`;
 // نفس المحتوى للـ PDF والـ Word
-const model=x=>({info:[['التاريخ',day(x)],['وقت التسجيل',time(x)],['بداية الجلسة',x.st],['المكان',x.loc],['الحلقة',x.ep]],out:OUT.map((t,i)=>[t,x.o?.[i]?'تم':'ناقص']),cards:CARD.map(([t,f])=>[t,f.map(([k,l])=>[l,x.v?.[k]])]).concat((x.x||[]).map((y,i)=>['إضاءة ثانية '+(i+1),LIGHT.map(([k,l])=>[l,y[k]])])),note:x.note});
-const table=a=>`<table>${a.map(([l,v])=>`<tr><th scope="row">${esc(l)}</th><td class="${v&&v!=='ناقص'?'':'no'}"><bdi dir="${/[\u0600-\u06FF]/.test(v||NONE)?'rtl':'ltr'}">${esc(v||NONE)}</bdi></td></tr>`).join('')}</table>`;
+const model=x=>({info:[['التاريخ',day(x)],['وقت التسجيل',time(x)],['بداية الجلسة',x.st],['المكان',x.loc,1],['الحلقة',x.ep]],out:OUT.map((t,i)=>[t,x.o?.[i]?'تم':'ناقص',1]),cards:CARD.map(([t,f])=>[t,f.map(([k,l])=>[l,x.v?.[k],REQ.has(k)])]).concat((x.x||[]).map((y,i)=>['إضاءة ثانية '+(i+1),LIGHT.map(([k,l])=>[l,y[k]])])),note:x.note});
+const table=a=>`<table>${a.map(([l,v,imp])=>`<tr${imp?' class="imp"':''}><th scope="row">${esc(l)}</th><td class="${v&&v!=='ناقص'?'':'no'}"><bdi dir="${/[\u0600-\u06FF]/.test(v||NONE)?'rtl':'ltr'}">${esc(v||NONE)}</bdi></td></tr>`).join('')}</table>`;
 function draw(){
   const m=model(r),c=m.cards.map(([t,f])=>`<section><h2>${esc(t)}</h2>${table(f)}</section>`);
   $('sheet').innerHTML=`<header><div><h1>تقرير جلسة تصوير</h1><p>اليوم ${esc(r.day||NONE)}</p></div><img src="/podcast/assets/logo.png" alt="ثامر الحربي"></header>${table(m.info)}<h2>المخرجات</h2><div id="outs">${table(m.out.slice(0,5))}${table(m.out.slice(5))}</div><div id="cams">${c.join('')}</div><h2>الملاحظات</h2><p id="note" class="${m.note?'':'no'}">${esc(m.note||NONE)}</p>${r.p?.length?`<h2>الصور</h2><div id="ph">${r.p.map((x,i)=>`<img width="${x.w}" height="${x.h}" alt="صورة ${i+1}">`).join('')}</div>`:''}`;
@@ -67,7 +67,7 @@ $('pick').onchange=()=>{r=rows.find(x=>x.id===$('pick').value);history.replaceSt
 $('pdf').onclick=()=>{if(!(font.regular&&font.bold)&&!confirm('خط ثمانية ما هو محمّل، والتقرير بيطلع بخط ثاني. تكمّل؟'))return;print()};
 const script=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.append(s)});
 $('word').onclick=async()=>{const b=$('word');b.disabled=true;$('st').textContent='نجهّز ملف Word…';
-  try{if(!window.docx)await script('/podcast/assets/docx.js?v=c31b3b6a');
+  try{if(!window.docx)await script('/podcast/assets/docx.js?v=a62105a0');
     const D=window.docx,F='thmanyah sans',m=model(r);
     // الأرقام والإنجليزي في مقاطع LTR عشان ما ينقلب ترتيبها داخل السطر العربي
     const runs=(t,o={})=>String(t).split('\n').flatMap((ln,i)=>(ln.match(/[A-Za-z0-9](?:[A-Za-z0-9 .\/:%+,\-–]*[A-Za-z0-9%])?|[^A-Za-z0-9]+/g)||['']).map((x,j)=>new D.TextRun({text:/[A-Za-z0-9]/.test(x)?'\u200E'+x+'\u200E':x,break:i&&!j?1:undefined,font:{ascii:F,hAnsi:F,cs:F,eastAsia:F},size:o.size||20,sizeComplexScript:o.size||20,bold:!!o.bold,boldComplexScript:!!o.bold,color:o.color||'111111',rightToLeft:!/[A-Za-z0-9]/.test(x)})));
@@ -75,7 +75,7 @@ $('word').onclick=async()=>{const b=$('word');b.disabled=true;$('st').textConten
     const no={style:D.BorderStyle.NONE,size:0,color:'auto'},ln={style:D.BorderStyle.SINGLE,size:4,color:'D9D9D9'};
     const cell=(ch,w,line=true)=>new D.TableCell({width:{size:w,type:D.WidthType.DXA},borders:{top:no,left:no,right:no,bottom:line?ln:no},margins:{top:30,bottom:30,left:60,right:60},verticalAlign:D.VerticalAlignTable?.CENTER,children:ch});
     const tb=(rs,ws)=>new D.Table({visuallyRightToLeft:true,borders:{top:no,left:no,right:no,bottom:no,insideHorizontal:no,insideVertical:no},layout:D.TableLayoutType.FIXED,width:{size:ws[0]+ws[1],type:D.WidthType.DXA},columnWidths:ws,rows:rs});
-    const kv=a=>tb(a.map(([l,v])=>new D.TableRow({cantSplit:true,children:[cell([p(l,{color:'595959'})],4200),cell([p(v||NONE,v&&v!=='ناقص'?{}:{color:'595959'})],5500)]})),[4200,5500]);
+    const kv=a=>tb(a.map(([l,v,imp])=>new D.TableRow({cantSplit:true,children:[cell([p(l,{color:imp?'C4122B':'595959'})],4200),cell([p(v||NONE,v&&v!=='ناقص'?{}:{color:imp?'C4122B':'595959'})],5500)]})),[4200,5500]);
     const h=t=>p(t,{size:25,bold:true,before:220,after:60,keep:true});
     const logo=await(await fetch('/podcast/assets/logo.png')).arrayBuffer();
     const ps=await Promise.all((r.p||[]).map(async x=>{const z=Math.min(300/x.w,400/x.h);return new D.Paragraph({bidirectional:true,children:[new D.ImageRun({type:'jpg',data:await bytes(x),transformation:{width:Math.round(x.w*z),height:Math.round(x.h*z)}})]})}));

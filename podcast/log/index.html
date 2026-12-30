@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/podcast/assets/icon.png"><link rel="apple-touch-icon" href="/podcast/assets/icon.png">
-<link rel="stylesheet" href="/podcast/assets/site.css?v=c31b3b6a">
+<link rel="stylesheet" href="/podcast/assets/site.css?v=a62105a0">
 <title>تسجيل جلسة</title>
 </head>
 <body>
@@ -43,11 +43,11 @@ summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid var(--line
 <style>#bar{position:fixed;inset-inline:0;bottom:0;background:#fff;border-top:1px solid #111;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}#bar div{max-width:648px;margin:auto}#msg{font-size:15px;padding-bottom:6px}</style>
 <div id="bar"><div><p id="msg" role="status" hidden></p><button id="save" class="b">احفظ الجلسة</button><button id="cancel" style="margin-top:8px" hidden>إلغاء التعديل</button></div></div>
 <script type="module">
-import '../assets/fonts.js?v=c31b3b6a';
-import {CARD,OUT,LIGHT,esc,full} from '../assets/common.js?v=c31b3b6a';
-import {rid,why,list as load,write} from '../assets/store.js?v=c31b3b6a';
-import {prepare,upload,url} from '../assets/photos.js?v=c31b3b6a';
-import {unlock} from '../assets/lock.js?v=c31b3b6a';
+import '../assets/fonts.js?v=a62105a0';
+import {CARD,OUT,LIGHT,REQ,esc,full} from '../assets/common.js?v=a62105a0';
+import {rid,why,list as load,write} from '../assets/store.js?v=a62105a0';
+import {prepare,upload,url} from '../assets/photos.js?v=a62105a0';
+import {unlock} from '../assets/lock.js?v=a62105a0';
 const $=i=>document.getElementById(i),KEY='shoot-log-draft',F=['day','loc','ep','st','at','note'],K=CARD.flatMap(c=>c[1]);
 const blank=()=>({day:'1',v:{},o:{},p:[],x:[]});
 let s=blank(),rows=[],all=[],busy=false,force=false;
@@ -57,14 +57,13 @@ $('out').innerHTML=OUT.map((t,i)=>`<div class="c"><input type="checkbox" id="o${
 $('card').innerHTML=CARD.map(([t,f])=>`<details><summary>${t}</summary><div>${f.map(([k,l,p,h])=>`<label class="f"><span>${l}</span>${Array.isArray(p)?`<select id="v-${k}"><option value="">اختر</option>${p.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input id="v-${k}" placeholder="${esc(h||p)}">`}</label>`).join('')}</div></details>`).join('');
 function show(){marks();pics();lamps();F.forEach(k=>$('f-'+k).value=s[k]||'');K.forEach(([k])=>$('v-'+k).value=s.v[k]||'');OUT.forEach((_,i)=>$('o'+i).checked=!!s.o[i]);$('save').textContent=s.id?'احفظ التعديل':'احفظ الجلسة';force=false;$('cancel').hidden=!s.id;$('ed0').textContent=s.id?'تعدّل الآن جلسة محفوظة: '+full(new Date(s.ts)):'اليوم والوقت يتسجلون لحالهم وقت الحفظ.'}
 const has=()=>!!(s.note||s.ep||s.st||s.p.length||s.x.some(x=>Object.values(x).some(Boolean))||Object.values(s.v).some(Boolean)||Object.values(s.o).some(Boolean));
-// الخانات المهمة: حمراء لين تتعبّى، وما تمنع الحفظ
-const REQ=new Set([...[5,6].flatMap(n=>['ls','zm','rs','sh','ap','i','wb','mb'].map(k=>k+n)),'ml','mk','mic',...Array.from({length:9},(_,i)=>'m'+(i+1))]);
-function marks(){let all=0;const mark=(el,on)=>{el.classList.toggle('need',on);all+=on};
+// الخانات المهمة: حمراء دايم. العلامة * والعدّاد للي باقي ما تعبّى، وما تمنع الحفظ
+function marks(){let all=0;const mark=(el,on)=>{el.classList.add('imp');el.classList.toggle('need',on);all+=on};
   for(const k of ['day','loc'])mark($('f-'+k).parentElement,!String(s[k]||'').trim());
   OUT.forEach((_,i)=>mark($('o'+i).parentElement,!s.o[i]));
   document.querySelectorAll('#card>details').forEach((d,i)=>{let n=0;for(const [k] of CARD[i][1])if(REQ.has(k)){const on=!String(s.v[k]||'').trim();mark($('v-'+k).parentElement,on);n+=on}
     let t=d.querySelector('summary .miss');if(!t){t=document.createElement('span');t.className='miss';d.querySelector('summary').append(' ',t)}t.textContent=n?`(ناقص ${n})`:''});
-  $('rq').textContent=all?`الأحمر مهم وباقي ما تعبّى: ${all}`:''}
+  $('rq').textContent=all?`الأحمر مهم وباقي ما تعبّى: ${all}`:'الأحمر مهم. تعبّى كله.'}
 const touch=()=>{marks();delete s.rid;force=false;$('save').textContent=s.id?'احفظ التعديل':'احفظ الجلسة';say('');draft()};
 function pics(){$('pics').replaceChildren(...s.p.map((x,i)=>{const d=document.createElement('div'),m=new Image(),b=document.createElement('button');m.alt='صورة '+(i+1);b.textContent='×';b.type='button';b.setAttribute('aria-label','شيل الصورة '+(i+1));b.onclick=()=>{s.p=s.p.filter(y=>y!==x);pics();touch()};url(x).then(u=>{m.src=u},()=>{$('pm').textContent='فيه صورة ما تحمّلت.'});d.append(m,b);return d}))}
 const EG={n:'مثل: Aputure 300d',p:'مثل: 60%',c:'مثل: 5600K',l:'مثل: يمين الكرسي، 2 متر'};
@@ -102,7 +101,9 @@ const tick=()=>$('now').textContent=full(new Date());tick();setInterval(tick,100
 try{const q=JSON.parse(localStorage.getItem(KEY));if(q&&q.v&&q.o)s={...blank(),...q}}catch(e){}
 s.p||=[];s.x||=[];
 show();await unlock();await refresh();
-const want=location.hash.slice(1);if(want){history.replaceState(null,'',location.pathname);const r=rows.find(x=>x.id===want);
+const want=location.hash.slice(1);
+if(want==='new'){history.replaceState(null,'',location.pathname);if(s.id&&confirm('فيه تعديل على جلسة سابقة ما انحفظ. تبي تتركه وتبدأ جلسة جديدة؟')){s=blank();draft()}show()}
+else if(want){history.replaceState(null,'',location.pathname);const r=rows.find(x=>x.id===want);
   if(r&&(!has()||s.id===r.id&&s.base===r.version||confirm('فيه جلسة كتبتها وما انحفظت. تبي تتركها وتعدّل هذي؟'))&&!(s.id===r.id&&s.base===r.version)){const {version,versions,archived,...d}=structuredClone(r);s={...blank(),...d,base:version};draft()}
   show()}
 </script>
