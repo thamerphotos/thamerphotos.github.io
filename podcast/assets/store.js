@@ -1,6 +1,6 @@
 // الحفظ في مستودع GitHub خاص. كل حفظ ملف جديد، ولا يوجد هنا أي أمر يحذف أو يكتب فوق ملف.
 export const OWNER = 'thamerphotos', REPO = 'podcast-data';
-const API = `https://api.github.com/repos/${OWNER}/${REPO}`, SESSION = 'ta-admin', LOCK = 'ta-admin-lock';
+const API = `https://api.github.com/repos/${OWNER}/${REPO}`, SESSION = 'podcast-session', LOCK = 'ta-admin-lock';
 export class ApiError extends Error { constructor(status, code) { super(code); this.status = status; this.code = code; } }
 export const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), b => b.toString(16).padStart(2, '0')).join('');
 
@@ -56,13 +56,14 @@ const toStamp = ms => new Date(ms).toISOString().replace(/[:.]/g, '-');
 const fromStamp = v => Date.parse(v.slice(0, 24).replace(/T(\d\d)-(\d\d)-(\d\d)-(\d{3})Z/, 'T$1:$2:$3.$4Z'));
 const verOf = p => PATH.exec(p)[3];
 const known = new Map(), blobs = new Map(); // اللي كتبناه الآن يظهر حتى لو القائمة تأخرت في GitHub
-async function files(prefix) {
+const PHOTO = /^photos\/([a-z0-9]{8,40})\.jpg$/;
+async function files(prefix, re = PATH) {
   const { default_branch } = await connect(); let t = { tree: [] };
   try { t = await gh(`/git/trees/${encodeURIComponent(default_branch)}?recursive=1&t=${Date.now()}`); }
   catch (e) { if (e.status !== 409 && e.status !== 404) throw e; } // مستودع جديد فاضي
   if (t.truncated) throw new ApiError(500, 'truncated');
-  const m = new Map(t.tree.filter(x => x.type === 'blob' && PATH.test(x.path)).map(x => [x.path, x.sha]));
-  for (const [p, sha] of known) m.set(p, sha);
+  const m = new Map(t.tree.filter(x => x.type === 'blob' && re.test(x.path)).map(x => [x.path, x.sha]));
+  for (const [p, sha] of known) if (re.test(p)) m.set(p, sha);
   return new Map([...m].filter(([p]) => p.startsWith(prefix)).sort(([a], [b]) => a < b ? -1 : 1));
 }
 async function read(sha) {
@@ -70,8 +71,9 @@ async function read(sha) {
   return structuredClone(blobs.get(sha));
 }
 async function pool(items, fn, n = 8) { const out = []; for (let i = 0; i < items.length; i += n) out.push(...await Promise.all(items.slice(i, i + n).map(fn))); return out; }
-async function create(path, value) {
-  const { default_branch } = await connect(), bytes = new TextEncoder().encode(JSON.stringify(value, null, 1));
+async function create(path, value) { blobs.set(await createBytes(path, new TextEncoder().encode(JSON.stringify(value, null, 1))), value); }
+async function createBytes(path, bytes) {
+  const { default_branch } = await connect();
   const head = new TextEncoder().encode(`blob ${bytes.length}\0`), all = new Uint8Array(head.length + bytes.length); all.set(head); all.set(bytes, head.length);
   const want = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1', all)), b => b.toString(16).padStart(2, '0')).join('');
   for (let i = 0; ; i++) {
@@ -79,10 +81,16 @@ async function create(path, value) {
       // بدون sha: لو الملف موجود يرفض GitHub الطلب، فما ينكتب فوق شي
       const r = await gh('/contents/' + path, { message: 'حفظ ' + path.split('/').slice(0, 2).join('/'), content: b64(bytes), branch: default_branch });
       if (r.content?.sha !== want) throw new ApiError(500, 'verify'); // نتأكد إن اللي وصل GitHub مطابق حرفيًا
-      known.set(path, want); blobs.set(want, value); return;
-    } catch (e) { if (e.status !== 409 || i >= 4) throw e; await new Promise(r => setTimeout(r, 400 * (i + 1) + Math.random() * 300)); }
+      known.set(path, want); return want;
+    } catch (e) {
+      if (e.status === 422 && (await files('', { test: p => p === path })).get(path) === want) { known.set(path, want); return want; } // وصل من قبل وضاع رده
+      if (e.status !== 409 || i >= 4) throw e; await new Promise(r => setTimeout(r, 400 * (i + 1) + Math.random() * 300)); }
   }
 }
+
+/* ───── الصور ───── */
+export const putPhoto = (k, bytes) => createBytes(`photos/${k}.jpg`, bytes);
+export const getPhoto = async sha => unb64((await gh('/git/blobs/' + sha)).content);
 
 /* ───── السجلات ───── */
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x), str = (x, max) => typeof x === 'string' && x.length <= max;
@@ -94,6 +102,15 @@ function clean(kind, d) {
   for (const [k, max] of [['day', 5], ['loc', 300], ['ep', 300], ['st', 20], ['note', 20000]]) { if (d[k] == null) continue; if (!str(d[k], max)) return null; out[k] = d[k]; }
   for (const [k, v] of Object.entries(d.v)) { if (!/^[a-z0-9]{1,8}$/.test(k) || !str(v, 1000)) return null; out.v[k] = v; }
   for (const [k, v] of Object.entries(d.o)) { if (!/^\d{1,2}$/.test(k) || typeof v !== 'boolean') return null; out.o[k] = v; }
+  if (d.x?.length) { // إضاءات ثانية: الاسم، القوة، اللون، المكان
+    if (!Array.isArray(d.x) || d.x.length > 50) return null; out.x = [];
+    for (const x of d.x) { const y = {}; for (const k of ['n', 'p', 'c', 'l']) { if (x?.[k] == null || x[k] === '') continue; if (!str(x[k], 300)) return null; y[k] = x[k]; } if (Object.keys(y).length) out.x.push(y); }
+    if (!out.x.length) delete out.x;
+  }
+  if (d.p?.length) {
+    if (!Array.isArray(d.p) || d.p.length > 100) return null; out.p = [];
+    for (const x of d.p) { if (!/^[a-z0-9]{8,40}$/.test(x?.k) || !/^[0-9a-f]{40}$/.test(x.s) || !(x.w > 0 && x.w < 9999) || !(x.h > 0 && x.h < 9999)) return null; out.p.push({ k: x.k, s: x.s, w: x.w, h: x.h }); }
+  }
   return out;
 }
 export async function list(kind) {
@@ -111,20 +128,26 @@ export async function write({ kind = 'sessions', id, rid: req, base = null, acti
   if (!PATH.test(path)) throw new ApiError(400, 'bad-data');
   await create(path, { archived: action === 'archive', data: d });
 }
-export async function backup() {
-  const versions = await pool([...await files('')], async ([p, sha]) => ({ key: p, value: await read(sha) }));
-  return { format: 'podcast-backup-1', exportedAt: new Date().toISOString(), versions };
+export async function backup(progress) {
+  const versions = await pool([...await files('')], async ([p, sha]) => ({ key: p, value: await read(sha) })), pics = [...await files('photos/', PHOTO)];
+  // الصور تنضاف قطعة قطعة عشان الملف الكبير ما يعلّق الجوال
+  const parts = [JSON.stringify({ format: 'podcast-backup-1', exportedAt: new Date().toISOString(), versions }).slice(0, -1), ',"photos":['];
+  for (const [i, [key, sha]] of pics.entries()) { progress?.(i + 1, pics.length); parts.push(new Blob([(i ? ',' : '') + JSON.stringify({ key, data: b64(await getPhoto(sha)) })])); }
+  parts.push(']}');
+  return { blob: new Blob(parts, { type: 'application/json' }), sessions: new Set(versions.filter(v => v.key.startsWith('sessions/')).map(v => v.key.split('/')[1])).size, photos: pics.length };
 }
 export async function restore(j, progress) {
-  if (j?.format !== 'podcast-backup-1' || !Array.isArray(j.versions)) throw new ApiError(400, 'bad-file');
+  if (j?.format !== 'podcast-backup-1' || !Array.isArray(j.versions) || j.photos && !Array.isArray(j.photos)) throw new ApiError(400, 'bad-file');
   const items = j.versions.map(x => {
     let key = String(x?.key); if (!key.endsWith('.json')) key = key.replace(/:/g, '-').replace(/\.(\d{3}Z)/, '-$1') + '.json'; // صيغة النسخة الأولى
     const m = PATH.exec(key), data = m && clean(m[1], x.value?.data);
     if (!data || !(fromStamp(m[3]) < Date.now() + 864e5)) throw new ApiError(400, 'bad-file');
     return [key, { archived: !!x.value.archived, data }];
   });
-  const have = await files(''); let added = 0;
+  const pics = (j.photos || []).map(x => { let d; try { d = unb64(x.data); } catch {} if (!PHOTO.test(x?.key) || !d || d[0] !== 255 || d[1] !== 216) throw new ApiError(400, 'bad-file'); return [x.key, d]; });
+  const have = await files('', { test: p => PATH.test(p) || PHOTO.test(p) }); let added = 0;
+  for (const [k, d] of pics) if (!have.has(k)) { await createBytes(k, d); progress?.(++added); }
   for (const [k, v] of items) if (!have.has(k)) { await create(k, v); have.set(k, 1); progress?.(++added); }
-  return { added, existed: items.length - added };
+  return { added, existed: items.length + pics.length - added };
 }
 export const why = e => ({ login: 'السجل مقفول. حدّث الصفحة واكتب رقمك السري.', token: 'رمز GitHub انتهى أو تغيّر. حدّث الصفحة وادخل من جديد.', norepo: 'ما قدرنا نوصل للمستودع الخاص podcast-data.', public: 'مستودع podcast-data عام. خله خاص (Private) عشان ما تنكشف سجلاتك.', limit: 'وصلت حد GitHub المؤقت. جرّب بعد ساعة.', verify: 'اللي وصل GitHub ما طابق اللي كتبته. احفظ مرة ثانية.' }[e.code] || (e.status === 403 ? 'الرمز ما عنده صلاحية حفظ. خل Contents على Read and write.' : e.status ? 'GitHub ما قدر يكمّل. جرّب بعد شوي.' : 'ما وصلنا لـGitHub. تأكد من الإنترنت.'));

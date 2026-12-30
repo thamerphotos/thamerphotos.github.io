@@ -1,13 +1,18 @@
 // شاشة الدخول المشتركة. تنتهي لما يكون السجل مفتوح وجاهز.
-import { connect, locked, openPin, session, setup, why } from './store.js';
+import { connect, locked, lockNow, openPin, session, setup, why } from './store.js?v=ceaa0b19';
 const STEPS = `<ol>
 <li>وأنت داخل بحساب <b>thamerphotos</b>، افتح <a href="https://github.com/new?name=podcast-data&visibility=private" target="_blank" rel="noopener">صفحة مستودع جديد</a>. تأكد إن الاسم <bdi>podcast-data</bdi> واختر <b>Private</b>، ثم <b>Create repository</b>.</li>
 <li>افتح <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">رموز الوصول</a>، اضغط رمز <b>thamer</b> ثم <b>Edit</b>.</li>
 <li>في <b>Repository access</b> أضف <bdi>podcast-data</bdi> جنب مستودع الموقع، ثم <b>Update</b>. الرمز نفسه ما يتغيّر.</li>
 </ol>`;
+// الرقم السري مع كل دخول: أي فتح جاي من برا صفحات البودكاست يقفل، وكذلك الرجوع بعد ١٠ دقايق
+const inside = () => { const t = performance.getEntriesByType('navigation')[0]?.type; try { return t === 'reload' || t === 'back_forward' || document.referrer.startsWith(location.origin + '/podcast'); } catch { return false; } };
+let away = 0;
+document.addEventListener('visibilitychange', () => { if (document.hidden) away = Date.now(); else if (away && Date.now() - away > 6e5) { lockNow(); location.reload(); } });
 export async function unlock() {
+  if (!inside()) lockNow();
   const main = document.querySelector('main'), box = document.createElement('section'); box.className = 'lock';
-  const show = html => { main.hidden = true; if (!box.isConnected) main.before(box); box.innerHTML = `<a href="/podcast/" class="lock-logo" aria-label="البودكاست"><img src="/podcast/assets/logo.png" width="545" height="364" alt="ثامر الحربي"></a>${html}`; box.querySelector('input')?.focus(); };
+  const show = html => { main.hidden = true; if (!box.isConnected) main.before(box); box.innerHTML = `<div class="lock-logo"><img src="/podcast/assets/logo.png" width="545" height="364" alt="ثامر الحربي"></div>${html}`; box.querySelector('input')?.focus(); };
   const submit = (html, fn) => new Promise(done => { show(html); const f = box.querySelector('form'), m = box.querySelector('[role=alert]'), b = f.querySelector('button'); f.onsubmit = async e => { e.preventDefault(); b.disabled = true; m.textContent = 'لحظة…'; try { const t = await fn(f); if (t) m.textContent = t; else return done(); } catch (x) { if (x.code === 'norepo' || x.code === 'public') return done(x); m.textContent = why(x); } b.disabled = false; }; box.querySelector('[data-alt]')?.addEventListener('click', () => done('alt')); });
   let alt = false, fails = 0, note = '';
   for (;;) {

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/podcast/assets/icon.png"><link rel="apple-touch-icon" href="/podcast/assets/icon.png">
-<link rel="stylesheet" href="/podcast/assets/site.css">
+<link rel="stylesheet" href="/podcast/assets/site.css?v=ceaa0b19">
 <title>تقرير الجلسة</title>
 <style>
 main{max-width:860px;padding-bottom:60px}
@@ -21,6 +21,7 @@ main{max-width:860px;padding-bottom:60px}
 #sheet th{width:44%;color:var(--soft);padding-inline-end:10px}#sheet tr{break-inside:avoid}
 #outs th{width:80%}#sheet .no{color:var(--soft)}#sheet td.no{font-style:normal}
 #cams,#outs{display:grid;align-items:start;grid-template-columns:1fr 1fr;gap:0 28px}
+#ph{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}#ph img{display:block;width:100%;height:auto;max-height:110mm;object-fit:contain;object-position:top;break-inside:avoid;page-break-inside:avoid}
 #note{white-space:pre-wrap;overflow-wrap:anywhere}
 @media screen and (max-width:640px){#cams,#outs{grid-template-columns:1fr}}
 @page{size:A4;margin:10mm 13mm}
@@ -40,10 +41,11 @@ main{max-width:860px;padding-bottom:60px}
 <article id="sheet" hidden></article>
 </main>
 <script type="module">
-import {fontReady,pickFonts} from '../assets/fonts.js';
-import {CARD,OUT,esc,dt} from '../assets/common.js';
-import {list,why} from '../assets/store.js';
-import {unlock} from '../assets/lock.js';
+import {fontReady,pickFonts} from '../assets/fonts.js?v=ceaa0b19';
+import {CARD,OUT,LIGHT,esc,dt} from '../assets/common.js?v=ceaa0b19';
+import {list,why} from '../assets/store.js?v=ceaa0b19';
+import {bytes,url} from '../assets/photos.js?v=ceaa0b19';
+import {unlock} from '../assets/lock.js?v=ceaa0b19';
 await unlock();
 const $=i=>document.getElementById(i),NONE='ما انكتب';
 let rows=[],r=null,font=await fontReady;
@@ -53,17 +55,19 @@ $('ff').onchange=async()=>{try{const g=await pickFonts([...$('ff').files]);font=
 const day=x=>dt(new Date(x.ts),{weekday:'long',day:'numeric',month:'long',year:'numeric'}),time=x=>dt(new Date(x.ts),{hour:'numeric',minute:'2-digit'});
 const name=x=>`تقرير اليوم ${x.day}${x.ep?' - '+x.ep:''}`;
 // نفس المحتوى للـ PDF والـ Word
-const model=x=>({info:[['التاريخ',day(x)],['وقت التسجيل',time(x)],['بداية الجلسة',x.st],['المكان',x.loc],['الحلقة',x.ep]],out:OUT.map((t,i)=>[t,x.o?.[i]?'تم':'ناقص']),cards:CARD.map(([t,f])=>[t,f.map(([k,l])=>[l,x.v?.[k]])]),note:x.note});
+const model=x=>({info:[['التاريخ',day(x)],['وقت التسجيل',time(x)],['بداية الجلسة',x.st],['المكان',x.loc],['الحلقة',x.ep]],out:OUT.map((t,i)=>[t,x.o?.[i]?'تم':'ناقص']),cards:CARD.map(([t,f])=>[t,f.map(([k,l])=>[l,x.v?.[k]])]).concat((x.x||[]).map((y,i)=>['إضاءة ثانية '+(i+1),LIGHT.map(([k,l])=>[l,y[k]])])),note:x.note});
 const table=a=>`<table>${a.map(([l,v])=>`<tr><th scope="row">${esc(l)}</th><td class="${v&&v!=='ناقص'?'':'no'}"><bdi dir="${/[\u0600-\u06FF]/.test(v||NONE)?'rtl':'ltr'}">${esc(v||NONE)}</bdi></td></tr>`).join('')}</table>`;
 function draw(){
   const m=model(r),c=m.cards.map(([t,f])=>`<section><h2>${esc(t)}</h2>${table(f)}</section>`);
-  $('sheet').innerHTML=`<header><div><h1>تقرير جلسة تصوير</h1><p>اليوم ${esc(r.day||NONE)}</p></div><img src="/podcast/assets/logo.png" alt="ثامر الحربي"></header>${table(m.info)}<h2>المخرجات</h2><div id="outs">${table(m.out.slice(0,5))}${table(m.out.slice(5))}</div><div id="cams">${c.join('')}</div><h2>الملاحظات</h2><p id="note" class="${m.note?'':'no'}">${esc(m.note||NONE)}</p>`;
-  $('sheet').hidden=false;document.title=name(r);$('pdf').disabled=$('word').disabled=false}
+  $('sheet').innerHTML=`<header><div><h1>تقرير جلسة تصوير</h1><p>اليوم ${esc(r.day||NONE)}</p></div><img src="/podcast/assets/logo.png" alt="ثامر الحربي"></header>${table(m.info)}<h2>المخرجات</h2><div id="outs">${table(m.out.slice(0,5))}${table(m.out.slice(5))}</div><div id="cams">${c.join('')}</div><h2>الملاحظات</h2><p id="note" class="${m.note?'':'no'}">${esc(m.note||NONE)}</p>${r.p?.length?`<h2>الصور</h2><div id="ph">${r.p.map((x,i)=>`<img width="${x.w}" height="${x.h}" alt="صورة ${i+1}">`).join('')}</div>`:''}`;
+  $('sheet').hidden=false;document.title=name(r);const me=r,im=[...document.querySelectorAll('#ph img')];$('pdf').disabled=$('word').disabled=!!im.length;$('st').textContent=im.length?'نحمّل الصور…':'';
+  // الأزرار ما تشتغل إلا والصور جاهزة، عشان التقرير ما يطلع ناقص
+  if(im.length)Promise.all(im.map(async(e,i)=>{e.src=await url(me.p[i]);await e.decode()})).then(()=>{if(r===me){$('pdf').disabled=$('word').disabled=false;$('st').textContent=''}},()=>{if(r===me)$('st').textContent='فيه صورة ما تحمّلت. تأكد من الإنترنت وحدّث الصفحة.'})}
 $('pick').onchange=()=>{r=rows.find(x=>x.id===$('pick').value);history.replaceState(null,'','#'+r.id);draw()};
 $('pdf').onclick=()=>{if(!(font.regular&&font.bold)&&!confirm('خط ثمانية ما هو محمّل، والتقرير بيطلع بخط ثاني. تكمّل؟'))return;print()};
 const script=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.append(s)});
 $('word').onclick=async()=>{const b=$('word');b.disabled=true;$('st').textContent='نجهّز ملف Word…';
-  try{if(!window.docx)await script('/podcast/assets/docx.js');
+  try{if(!window.docx)await script('/podcast/assets/docx.js?v=ceaa0b19');
     const D=window.docx,F='thmanyah sans',m=model(r);
     // الأرقام والإنجليزي في مقاطع LTR عشان ما ينقلب ترتيبها داخل السطر العربي
     const runs=(t,o={})=>String(t).split('\n').flatMap((ln,i)=>(ln.match(/[A-Za-z0-9](?:[A-Za-z0-9 .\/:%+,\-–]*[A-Za-z0-9%])?|[^A-Za-z0-9]+/g)||['']).map((x,j)=>new D.TextRun({text:/[A-Za-z0-9]/.test(x)?'\u200E'+x+'\u200E':x,break:i&&!j?1:undefined,font:{ascii:F,hAnsi:F,cs:F,eastAsia:F},size:o.size||20,sizeComplexScript:o.size||20,bold:!!o.bold,boldComplexScript:!!o.bold,color:o.color||'111111',rightToLeft:!/[A-Za-z0-9]/.test(x)})));
@@ -74,15 +78,17 @@ $('word').onclick=async()=>{const b=$('word');b.disabled=true;$('st').textConten
     const kv=a=>tb(a.map(([l,v])=>new D.TableRow({cantSplit:true,children:[cell([p(l,{color:'595959'})],4200),cell([p(v||NONE,v&&v!=='ناقص'?{}:{color:'595959'})],5500)]})),[4200,5500]);
     const h=t=>p(t,{size:25,bold:true,before:220,after:60,keep:true});
     const logo=await(await fetch('/podcast/assets/logo.png')).arrayBuffer();
+    const ps=await Promise.all((r.p||[]).map(async x=>{const z=Math.min(300/x.w,400/x.h);return new D.Paragraph({bidirectional:true,children:[new D.ImageRun({type:'jpg',data:await bytes(x),transformation:{width:Math.round(x.w*z),height:Math.round(x.h*z)}})]})}));
+    const pics=ps.length?[h('الصور'),tb(Array.from({length:Math.ceil(ps.length/2)},(_,i)=>new D.TableRow({cantSplit:true,children:[cell([ps[i*2]],4850,false),cell([ps[i*2+1]||p('')],4850,false)]})),[4850,4850])]:[];
     const doc=new D.Document({title:name(r),creator:'ثامر الحربي',sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:850,bottom:850,left:1100,right:1100}}},children:[
       tb([new D.TableRow({children:[cell([p('تقرير جلسة تصوير',{size:38,bold:true}),p('اليوم '+(r.day||NONE),{size:24})],7000,false),cell([new D.Paragraph({children:[new D.ImageRun({type:'png',data:logo,transformation:{width:120,height:80}})]})],2700,false)]})],[7000,2700]),
-      p(''),kv(m.info),h('المخرجات'),kv(m.out),...m.cards.flatMap(([t,f])=>[h(t),kv(f)]),h('الملاحظات'),p(m.note||NONE)]}]});
+      p(''),kv(m.info),h('المخرجات'),kv(m.out),...m.cards.flatMap(([t,f])=>[h(t),kv(f)]),h('الملاحظات'),p(m.note||NONE),...pics]}]});
     const u=URL.createObjectURL(await D.Packer.toBlob(doc)),a=document.createElement('a');a.href=u;a.download=name(r).replace(/[\\/:*?"<>|]/g,' ')+'.docx';a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);$('st').textContent='جهز ملف Word.'}
   catch(e){console.error(e);$('st').textContent='ملف Word ما جهز. جرّب مرة ثانية.'}
   b.disabled=false};
 try{rows=(await list('sessions')).filter(x=>!x.archived).sort((a,b)=>b.ts-a.ts);
   if(!rows.length)$('st').textContent='ما فيه جلسات محفوظة إلى الآن.';
-  else{$('st').textContent='';$('pick').innerHTML=rows.map(x=>`<option value="${esc(x.id)}">${esc(`اليوم ${x.day}${x.ep?': '+x.ep:''}، ${day(x)}`)}</option>`).join('');$('pick').disabled=false;r=rows.find(x=>x.id===location.hash.slice(1))||rows[0];$('pick').value=r.id;draw()}}
+  else{$('pick').innerHTML=rows.map(x=>`<option value="${esc(x.id)}">${esc(`اليوم ${x.day}${x.ep?': '+x.ep:''}، ${day(x)}`)}</option>`).join('');$('pick').disabled=false;r=rows.find(x=>x.id===location.hash.slice(1))||rows[0];$('pick').value=r.id;draw()}}
 catch(e){$('st').textContent='التقرير ما تحمّل. '+why(e)}
 </script></body>
 </html>

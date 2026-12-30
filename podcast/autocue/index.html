@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/podcast/assets/icon.png"><link rel="apple-touch-icon" href="/podcast/assets/icon.png">
-<link rel="stylesheet" href="/podcast/assets/site.css">
+<link rel="stylesheet" href="/podcast/assets/site.css?v=ceaa0b19">
 <title>الأوتوكيو</title>
 <style>.it{border-bottom:1px solid var(--line);padding:16px 0}.it b{font-size:19px;overflow-wrap:anywhere}.row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-top:10px}main{padding-bottom:60px}#empty{padding:26px 0}</style>
 </head>
@@ -21,10 +21,10 @@
 <details id="ab" hidden><summary style="padding:14px 0;cursor:pointer">المحذوفة</summary><div id="ar"></div></details>
 </main>
 <script type="module">
-import '../assets/fonts.js';
-import {esc} from '../assets/common.js';
-import {list,write,rid,why} from '../assets/store.js';
-import {unlock} from '../assets/lock.js';
+import '../assets/fonts.js?v=ceaa0b19';
+import {esc} from '../assets/common.js?v=ceaa0b19';
+import {list,write,rid,why} from '../assets/store.js?v=ceaa0b19';
+import {unlock} from '../assets/lock.js?v=ceaa0b19';
 const $=i=>document.getElementById(i),D='podcast-cue-draft';let all=[],cur=null;
 const name=r=>r.title||r.text.trim().split('\n')[0].slice(0,60);
 const keep=()=>{try{localStorage.setItem(D,JSON.stringify(cur))}catch(e){}};

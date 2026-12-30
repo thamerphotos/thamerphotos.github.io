@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/podcast/assets/icon.png"><link rel="apple-touch-icon" href="/podcast/assets/icon.png">
+<link rel="stylesheet" href="/podcast/assets/site.css?v=ceaa0b19">
+<title>النسخة الاحتياطية</title>
+</head>
+<body><main hidden>
+<div class="top ui"><a class="back" href="/podcast/">→ البودكاست</a><a href="/podcast/" tabindex="-1" aria-hidden="true"><img src="/podcast/assets/logo.png" width="545" height="364" alt=""></a></div>
+<h1>النسخة الاحتياطية</h1><p class="soft">نزّلها بعد كل يوم تصوير واحفظها عندك. فيها كل الجلسات وتعديلاتها والصور.</p>
+<div class="g"><button id="bk" class="b">نزّل نسخة احتياطية</button><button id="rs">رجّع من نسخة احتياطية</button><input id="rf" type="file" accept=".json,application/json" hidden><p id="bm" role="status"></p></div>
+</main>
+<script type="module">
+import '../assets/fonts.js?v=ceaa0b19';
+import {backup,restore,why} from '../assets/store.js?v=ceaa0b19';
+import {unlock} from '../assets/lock.js?v=ceaa0b19';
+const $=i=>document.getElementById(i),busy=x=>{$('bk').disabled=$('rs').disabled=x};
+$('bk').onclick=async()=>{busy(true);$('bm').textContent='نجهّز النسخة…';
+  try{const j=await backup((i,n)=>{$('bm').textContent=`الصور: ${i} من ${n}…`}),u=URL.createObjectURL(j.blob),l=document.createElement('a');l.href=u;l.download=`نسخة-احتياطية-${new Date().toLocaleDateString('en-CA')}.json`;l.click();setTimeout(()=>URL.revokeObjectURL(u),60000);
+    $('bm').textContent=`جهزت. الجلسات: ${j.sessions}، والصور: ${j.photos}. تأكد إنها نزلت في ملفاتك.`}
+  catch(e){$('bm').textContent='ما نزلت. '+why(e)}busy(false)};
+$('rs').onclick=()=>$('rf').click();
+$('rf').onchange=async()=>{const f=$('rf').files[0];$('rf').value='';if(!f)return;let j,n=0;
+  try{j=JSON.parse(await f.text())}catch(x){$('bm').textContent='هذا الملف مو نسخة احتياطية من هذا الموقع.';return}
+  busy(true);$('bm').textContent='نرجّع السجلات…';
+  try{const r=await restore(j,k=>{n=k;$('bm').textContent=`رجع ${k}…`});$('bm').textContent=`تم. انضاف ${r.added}، و${r.existed} موجود من قبل وما تغيّر.`}
+  catch(e){$('bm').textContent=(n?`رجع ${n} وبعدها توقف. `:'ما رجعت. ')+(e.status===400?'الملف فيه بيانات غير صحيحة.':why(e)+' تقدر تعيدها، وما يتكرر شي.')}busy(false)};
+await unlock();
+</script></body>
+</html>

@@ -8,5 +8,13 @@ export const CARD=[
 export const OUT=['إعدادات الكاميرتين مكتوبة','إعدادات الإضاءة مكتوبة','صور مرجعية لمواقع المعدات','قياسات المسافات والارتفاعات','لقطة معتمدة من Z5 II، شفتها على الماك','لقطة معتمدة من Z6 II، شفتها على الماك','عينة صوت نظيفة، سمعتها بالسماعة','الكاميرتان والصوت متزامنة في DaVinci','نسختان من الملفات: الماك وقرص ثاني'];
 export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dt=(d,o)=>new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',o).format(d),full=d=>dt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'، '+dt(d,{hour:'numeric',minute:'2-digit'});
-export const text=r=>[`جلسة تصوير: اليوم ${r.day}`,`التاريخ: ${full(new Date(r.ts))}`,`المكان: ${r.loc||'ما انكتب'}`,`الحلقة: ${r.ep||'ما انكتب'}`,...(r.st?[`بداية الجلسة: ${r.st}`]:[]),'','المخرجات:',...OUT.map((t,i)=>(r.o?.[i]?'✓ ':'✗ ')+t),...CARD.flatMap(([t,f])=>{const a=f.filter(([k])=>r.v?.[k]);return['',t,...(a.length?a.map(([k,l])=>`- ${l}: ${r.v[k]}`):['- ما انكتب شيء'])]}),...(r.note?['','ملاحظات:',r.note]:[])].join('\n');
+export const LIGHT=[['n','الاسم'],['p','القوة'],['c','اللون'],['l','المكان']];
+export const lamp=(x,i)=>[x.n||'إضاءة '+(i+1),[x.p,x.c,x.l].filter(Boolean).join(' · ')];
+export const text=r=>[`جلسة تصوير: اليوم ${r.day}`,`التاريخ: ${full(new Date(r.ts))}`,`المكان: ${r.loc||'ما انكتب'}`,`الحلقة: ${r.ep||'ما انكتب'}`,...(r.st?[`بداية الجلسة: ${r.st}`]:[]),'','المخرجات:',...OUT.map((t,i)=>(r.o?.[i]?'✓ ':'✗ ')+t),...CARD.flatMap(([t,f])=>{const a=f.filter(([k])=>r.v?.[k]);return['',t,...(a.length?a.map(([k,l])=>`- ${l}: ${r.v[k]}`):['- ما انكتب شيء'])]}),...(r.x?.length?['','إضاءات ثانية',...r.x.map((x,i)=>{const [n,t]=lamp(x,i);return `- ${n}${t?': '+t:''}`})]:[]),...(r.note?['','ملاحظات:',r.note]:[])].join('\n');
 export { full, dt };
+
+// ملخص الجلسة: المسجل فعلًا فقط
+export function brief(r){
+  const v=r.v||{},j=(...k)=>k.map(x=>typeof x==='string'?v[x]:x[0]+' '+v[x[1]]).filter((x,i)=>v[typeof k[i]==='string'?k[i]:k[i][1]]).join(' · ');
+  return [['المكان',r.loc],['الحلقة',r.ep],['Z5 II',j('ls5',['زوم','zm5'],'rs5','sh5','ap5',['ISO','i5'],'wb5')],['Z6 II',j('ls6',['زوم','zm6'],'rs6','sh6','ap6',['ISO','i6'],'wb6')],['الإضاءة',j(['ML60Bi','ml'],'mk',['التيوب','tb'],'tc')],...(r.x||[]).map((x,i)=>{const [n,t]=lamp(x,i);return [n,t||'مستخدمة']}),['الصوت',j(['حساسية المايك','mic'],['مستقبل LARK','rx'])],['ناقص',OUT.filter((_,i)=>!r.o?.[i]).length===OUT.length?'':OUT.filter((_,i)=>!r.o?.[i]).join('، ')],['ملاحظات',r.note]].filter(x=>x[1]);
+}

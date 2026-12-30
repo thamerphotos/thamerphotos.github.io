@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/podcast/assets/icon.png"><link rel="apple-touch-icon" href="/podcast/assets/icon.png">
-<link rel="stylesheet" href="/podcast/assets/site.css">
-<title>سجل جلسات التصوير</title>
+<link rel="stylesheet" href="/podcast/assets/site.css?v=ceaa0b19">
+<title>تسجيل جلسة</title>
 </head>
 <body>
 <main hidden>
@@ -17,9 +17,9 @@
 summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid var(--line)}details>div{padding-bottom:16px}
 </style>
 <div class="top ui"><a class="back" href="/podcast/">→ البودكاست</a><a href="/podcast/" tabindex="-1" aria-hidden="true"><img src="/podcast/assets/logo.png" width="545" height="364" alt=""></a></div>
-<h1>سجل جلسات التصوير</h1>
+<h1>تسجيل جلسة</h1>
 <p id="now"></p><p class="soft" id="ed0">اليوم والوقت يتسجلون لحالهم وقت الحفظ.</p>
-<label class="f"><span>اليوم رقم</span><select id="f-day"></select></label>
+<label class="f"><span>اليوم رقم</span><input id="f-day" type="number" inputmode="numeric" min="1" max="999"></label>
 <label class="f"><span>المكان</span><input id="f-loc" placeholder="اسم الاستوديو والحي"></label>
 <label class="f"><span>الحلقة</span><input id="f-ep" placeholder="اختياري"></label>
 <label class="f"><span>بداية الجلسة</span><input id="f-st" type="time"></label>
@@ -34,83 +34,68 @@ summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid var(--line
 <div class="g"><button id="last" hidden>انسخ إعدادات آخر جلسة محفوظة</button><button id="plan">عبّي الفاضي في الكاميرتين بالمخطط</button></div>
 <details><summary>عندي بطاقة إعدادات منسوخة من قائمة الاختبار</summary><div class="g" style="margin:0"><textarea id="paste" rows="4" aria-label="الصق البطاقة هنا" placeholder="الصق البطاقة هنا"></textarea><button id="imp">عبّي منها</button><p id="im"></p></div></details>
 <div id="card"></div>
+<details id="xd"><summary>إضاءات ثانية <span id="xn"></span></summary><div><div id="xs"></div><div class="g"><button type="button" id="xa">أضف إضاءة</button></div></div></details>
 <h2>ملاحظات</h2><textarea id="f-note" rows="4" aria-label="ملاحظات" placeholder="وش تغيّر اليوم؟ أي مشكلة؟ وش تسوي المرة الجاية؟"></textarea>
-<style>.log summary span{display:block}.log pre{font:inherit;font-size:16px;white-space:pre-wrap;margin:0;overflow-wrap:anywhere}</style>
-<h2 id="saved">الجلسات المحفوظة</h2><p class="soft" id="ls">جاري التحميل…</p><div id="log" class="log"></div>
-<details id="arcbox" hidden><summary>المؤرشفة (<span id="arcn"></span>)</summary><div id="arc" class="log"></div></details>
-<h2>النسخة الاحتياطية</h2><p class="soft">نزّلها بعد كل يوم تصوير واحفظها عندك. فيها كل الجلسات وكل تعديلاتها.</p>
-<div class="g"><button id="bk">نزّل نسخة احتياطية</button><button id="rs">رجّع من نسخة احتياطية</button><input id="rf" type="file" accept=".json,application/json" hidden><p id="bm" role="status"></p></div>
-<p style="margin-top:28px"><button id="out-btn">اقفل السجل</button></p>
+<h2>الصور</h2><p class="soft">أماكن المعدات أو لقطات من الجلسة. تطلع في الملخص والتقرير.</p>
+<div id="pics" class="pics"></div><div class="g"><button id="addp">أضف صور</button><input id="pf" type="file" accept="image/*" multiple hidden><p id="pm" role="status"></p></div>
 </main>
 <style>#bar{position:fixed;inset-inline:0;bottom:0;background:#fff;border-top:1px solid #111;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}#bar div{max-width:648px;margin:auto}#msg{font-size:15px;padding-bottom:6px}</style>
 <div id="bar"><div><p id="msg" role="status" hidden></p><button id="save" class="b">احفظ الجلسة</button><button id="cancel" style="margin-top:8px" hidden>إلغاء التعديل</button></div></div>
 <script type="module">
-import '../assets/fonts.js';
-import {CARD,OUT,esc,full,text} from '../assets/common.js';
-import {rid,why,list as load,write,backup,restore,lockNow} from '../assets/store.js';
-import {unlock} from '../assets/lock.js';
+import '../assets/fonts.js?v=ceaa0b19';
+import {CARD,OUT,LIGHT,esc,full} from '../assets/common.js?v=ceaa0b19';
+import {rid,why,list as load,write} from '../assets/store.js?v=ceaa0b19';
+import {prepare,upload,url} from '../assets/photos.js?v=ceaa0b19';
+import {unlock} from '../assets/lock.js?v=ceaa0b19';
 const $=i=>document.getElementById(i),KEY='shoot-log-draft',F=['day','loc','ep','st','at','note'],K=CARD.flatMap(c=>c[1]);
-const blank=()=>({day:'1',v:{},o:{}});
+const blank=()=>({day:'1',v:{},o:{},p:[],x:[]});
 let s=blank(),rows=[],all=[],busy=false,force=false;
 const draft=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
 const say=t=>{$('msg').hidden=!t;$('msg').textContent=t};
-$('f-day').innerHTML=Array.from({length:10},(_,i)=>`<option value="${i+1}">اليوم ${i+1}</option>`).join('');
 $('out').innerHTML=OUT.map((t,i)=>`<div class="c"><input type="checkbox" id="o${i}"><label for="o${i}">${t}</label></div>`).join('');
 $('card').innerHTML=CARD.map(([t,f])=>`<details><summary>${t}</summary><div>${f.map(([k,l,p,h])=>`<label class="f"><span>${l}</span>${Array.isArray(p)?`<select id="v-${k}"><option value="">اختر</option>${p.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input id="v-${k}" placeholder="${esc(h||p)}">`}</label>`).join('')}</div></details>`).join('');
-function show(){F.forEach(k=>$('f-'+k).value=s[k]||'');K.forEach(([k])=>$('v-'+k).value=s.v[k]||'');OUT.forEach((_,i)=>$('o'+i).checked=!!s.o[i]);$('save').textContent=s.id?'احفظ التعديل':'احفظ الجلسة';force=false;$('cancel').hidden=!s.id;$('ed0').textContent=s.id?'تعدّل الآن جلسة محفوظة: '+full(new Date(s.ts)):'اليوم والوقت يتسجلون لحالهم وقت الحفظ.'}
-const has=()=>!!(s.note||s.ep||s.st||Object.values(s.v).some(Boolean)||Object.values(s.o).some(Boolean));
-const row=r=>`<details data-i="${esc(r.id)}"><summary><b>اليوم ${esc(r.day)}${r.ep?': '+esc(r.ep):''}</b><span class="soft">${esc(full(new Date(r.ts)))}${r.loc?' · '+esc(r.loc):''} · ${OUT.filter((_,i)=>r.o?.[i]).length} من ${OUT.length}${r.versions>1?' · معدّلة':''}</span></summary><div><pre>${esc(text(r))}</pre><div class="g">${r.archived?'<button data-a="restore" class="b">استرجاع</button>':`<button data-a="report" class="b">تقرير PDF أو Word</button><button data-a="copy">انسخ الجلسة</button><button data-a="edit">عدّل</button><button data-a="archive">أرشفة</button>`}<p class="soft" data-m role="status"></p></div></div></details>`;
-function list(){
-  const open=[...document.querySelectorAll('.log details[open]')].map(x=>x.dataset.i),arc=all.filter(r=>r.archived);
-  rows=all.filter(r=>!r.archived);
-  $('ls').textContent=rows.length?`${rows.length} محفوظة، الأحدث أولًا.`:'ما فيه جلسات محفوظة إلى الآن.';$('last').hidden=!rows.length;
-  $('log').innerHTML=rows.map(row).join('');$('arc').innerHTML=arc.map(row).join('');$('arcn').textContent=arc.length;$('arcbox').hidden=!arc.length;
-  document.querySelectorAll('.log details').forEach(d=>{d.open=open.includes(d.dataset.i)})}
-async function refresh(){
-  try{all=(await load('sessions')).sort((a,b)=>b.ts-a.ts);list();return true}
-  catch(e){$('ls').textContent=(all.length?'القائمة ما تحدّثت. ':'السجل ما تحمّل. ')+why(e);return false}}
-document.addEventListener('input',e=>{const i=e.target.id;if(i.startsWith('f-'))s[i.slice(2)]=e.target.value;else if(i.startsWith('v-'))s.v[i.slice(2)]=e.target.value;else if(/^o\d/.test(i))s.o[i.slice(1)]=e.target.checked;else return;delete s.rid;force=false;$('save').textContent=s.id?'احفظ التعديل':'احفظ الجلسة';say('');draft()});
+function show(){pics();lamps();F.forEach(k=>$('f-'+k).value=s[k]||'');K.forEach(([k])=>$('v-'+k).value=s.v[k]||'');OUT.forEach((_,i)=>$('o'+i).checked=!!s.o[i]);$('save').textContent=s.id?'احفظ التعديل':'احفظ الجلسة';force=false;$('cancel').hidden=!s.id;$('ed0').textContent=s.id?'تعدّل الآن جلسة محفوظة: '+full(new Date(s.ts)):'اليوم والوقت يتسجلون لحالهم وقت الحفظ.'}
+const has=()=>!!(s.note||s.ep||s.st||s.p.length||s.x.some(x=>Object.values(x).some(Boolean))||Object.values(s.v).some(Boolean)||Object.values(s.o).some(Boolean));
+const touch=()=>{delete s.rid;force=false;$('save').textContent=s.id?'احفظ التعديل':'احفظ الجلسة';say('');draft()};
+function pics(){$('pics').replaceChildren(...s.p.map((x,i)=>{const d=document.createElement('div'),m=new Image(),b=document.createElement('button');m.alt='صورة '+(i+1);b.textContent='×';b.type='button';b.setAttribute('aria-label','شيل الصورة '+(i+1));b.onclick=()=>{s.p=s.p.filter(y=>y!==x);pics();touch()};url(x).then(u=>{m.src=u},()=>{$('pm').textContent='فيه صورة ما تحمّلت.'});d.append(m,b);return d}))}
+const EG={n:'مثل: Aputure 300d',p:'مثل: 60%',c:'مثل: 5600K',l:'مثل: يمين الكرسي، 2 متر'};
+function lamps(){$('xn').textContent=s.x.length?`(${s.x.length})`:'';if(s.x.length)$('xd').open=true;
+  $('xs').innerHTML=s.x.map((x,i)=>`<div class="lamp"><div class="h"><b>إضاءة ${i+1}</b><button type="button" class="link" data-rm="${i}">شيلها</button></div>${LIGHT.map(([k,l])=>`<label class="f"><span>${l}</span><input data-x="${i}" data-k="${k}" maxlength="300" placeholder="${EG[k]}" value="${esc(x[k])}"></label>`).join('')}</div>`).join('')}
+$('xa').onclick=()=>{s.x.push({});lamps();touch();$('xs').querySelector('.lamp:last-child input').focus()};
+$('xs').onclick=e=>{const i=e.target.dataset.rm;if(i===undefined)return;s.x.splice(+i,1);lamps();touch()};
+$('xs').oninput=e=>{const {x,k}=e.target.dataset;s.x[x][k]=e.target.value;touch()};
+$('addp').onclick=()=>$('pf').click();
+$('pf').onchange=async()=>{const fs=[...$('pf').files];$('pf').value='';const to=s;let bad=0;$('addp').disabled=$('save').disabled=true;
+  for(const [i,f] of fs.entries()){$('pm').textContent=`نجهّز ${i+1} من ${fs.length}…`;try{to.p.push(await prepare(f))}catch(e){bad++}}
+  $('addp').disabled=$('save').disabled=false;$('pm').textContent=bad?`${bad} من الصور ما انفتحت. جرّبها بصيغة JPG.`:'';pics();touch()};
+async function refresh(){try{all=(await load('sessions')).sort((a,b)=>b.ts-a.ts);rows=all.filter(r=>!r.archived);$('last').hidden=!rows.length}catch(e){say('الجلسات السابقة ما تحمّلت. '+why(e))}}
+document.addEventListener('input',e=>{const i=e.target.id;if(i.startsWith('f-'))s[i.slice(2)]=e.target.value;else if(i.startsWith('v-'))s.v[i.slice(2)]=e.target.value;else if(/^o\d/.test(i))s.o[i.slice(1)]=e.target.checked;else return;touch()});
 $('plan').onclick=()=>{CARD.filter(c=>c[2]).forEach(c=>c[1].forEach(([k,,p])=>{if(p&&!Array.isArray(p)&&!s.v[k])s.v[k]=p}));show();draft();say('تعبّت. طابقها مع شاشة كل كاميرا قبل الحفظ.')};
-$('last').onclick=()=>{const r=rows.find(x=>x.id!==s.id);if(!r)return;s.v={...r.v};if(!s.loc)s.loc=r.loc||'';show();draft();say('انتسخت من اليوم '+r.day+'. عدّل اللي تغيّر.')};
+$('last').onclick=()=>{const r=rows.find(x=>x.id!==s.id);if(!r)return;s.v={...r.v};s.x=structuredClone(r.x||[]);if(!s.loc)s.loc=r.loc||'';show();draft();say('انتسخت من اليوم '+r.day+'. عدّل اللي تغيّر.')};
 $('imp').onclick=()=>{let c=null,n=0;for(const l of $('paste').value.split('\n').map(x=>x.trim())){const h=CARD.find(x=>x[0]===l);if(h){c=h;continue}if(!c||!l.startsWith('- '))continue;for(const [k,lb] of c[1])if(l.startsWith(`- ${lb}: `)){const v=l.slice(lb.length+4).trim();if(v&&v!=='ما انكتب'){s.v[k]=v;n++}break}}show();draft();$('im').textContent=n?`تعبّى ${n} خانة.`:'ما لقيت إعدادات في النص. انسخ البطاقة كاملة من قائمة الاختبار.'};
 $('cancel').onclick=()=>{s=blank();show();draft();say('')};
 $('save').onclick=async()=>{
   if(busy)return;busy=true;$('save').disabled=$('cancel').disabled=true;document.querySelector('main').inert=true;say('جاري الحفظ…');
   // نفس الرقم مع كل إعادة محاولة، عشان ما تنحفظ الجلسة مرتين لو ضاع الرد
   s.rid||=rid();if(!s.id)s.nid||='s'+Date.now();draft();
-  const at=s.at?new Date(s.at).getTime():0,id=s.id||s.nid,data={ts:at||s.ts||Date.now(),v:s.v,o:s.o};
+  const at=s.at?new Date(s.at).getTime():0,id=s.id||s.nid,data={ts:at||s.ts||Date.now(),v:s.v,o:s.o,p:s.p,x:s.x};
   for(const k of ['day','loc','ep','st','note'])if(s[k])data[k]=s[k];
   try{
-    await write({id,rid:s.rid,base:s.base||null,action:'save',data,force});
-    const m=OUT.filter((_,i)=>!data.o[i]);s={...blank(),day:String(Math.min(10,+data.day+1)),loc:data.loc||''};show();draft();
-    say('انحفظت في GitHub: '+full(new Date(data.ts))+(m.length?`. ناقص ${m.length} من ${OUT.length}، تلقاها في السجل تحت.`:'. كل المخرجات مكتملة.'));refresh()}
+    for(const [i,x] of s.p.entries())if(!x.s){say(`نرفع الصور: ${i+1} من ${s.p.length}…`);await upload(x);draft()}
+    say('جاري الحفظ…');await write({id,rid:s.rid,base:s.base||null,action:'save',data,force});
+    const m=OUT.filter((_,i)=>!data.o[i]);s={...blank(),day:String((+data.day||0)+1),loc:data.loc||''};show();draft();
+    say('انحفظت: '+full(new Date(data.ts))+(m.length?`. ناقص ${m.length} من ${OUT.length}، تلقاها في «الجلسات السابقة».`:'. كل المخرجات مكتملة.'));refresh()}
   catch(e){
     if(e.status===409){force=true;$('save').textContent='احفظ نسختي كآخر نسخة';say('ما انحفظت: هذي الجلسة تعدّلت من مكان ثاني بعد ما فتحتها. لو حفظت، تصير نسختك هي الأخيرة، والنسخة الثانية تبقى في النسخة الاحتياطية.')}
     else say('ما انحفظت. '+why(e)+' اللي كتبته باقي على هذا الجهاز.')}
   busy=false;$('save').disabled=$('cancel').disabled=false;document.querySelector('main').inert=false};
-document.addEventListener('click',async e=>{const b=e.target.closest('.log button');if(!b)return;const box=b.closest('details'),r=all.find(x=>x.id===box.dataset.i),m=box.querySelector('[data-m]'),a=b.dataset.a;if(!r)return;
-  if(a==='report')location.href='/podcast/report/#'+r.id;
-  else if(a==='copy'){try{await navigator.clipboard.writeText(text(r));b.textContent='انتسخت'}catch(x){getSelection().selectAllChildren(box.querySelector('pre'));b.textContent='النص محدد، انسخه'}}
-  else if(a==='edit'){if(has()&&s.id!==r.id&&!confirm('فيه جلسة كتبتها وما انحفظت. تبي تتركها وتعدّل هذي؟'))return;
-    const {version,versions,archived,...d}=JSON.parse(JSON.stringify(r));s={...blank(),...d,base:version};show();draft();say('');scrollTo(0,0)}
-  else{b.disabled=true;m.textContent='لحظة…';b.dataset.r||=rid();
-    try{await write({id:r.id,rid:b.dataset.r,base:r.version,action:a});await refresh()}
-    catch(x){b.disabled=false;m.textContent='ما تمّت. '+(x.status===409?'الجلسة تعدّلت من مكان ثاني. حدّث الصفحة.':why(x))}}});
-$('bk').onclick=async()=>{$('bk').disabled=true;$('bm').textContent='نجهّز النسخة…';
-  try{const j=await backup(),u=URL.createObjectURL(new Blob([JSON.stringify(j,null,1)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=`نسخة-احتياطية-${new Date().toLocaleDateString('en-CA')}.json`;l.click();setTimeout(()=>URL.revokeObjectURL(u),60000);
-    $('bm').textContent=`جهزت: ${new Set(j.versions.filter(v=>v.key.startsWith('sessions/')).map(v=>v.key.split('/')[1])).size} جلسة، و${j.versions.length} نسخة. تأكد إنها نزلت في ملفاتك.`}
-  catch(e){$('bm').textContent='ما نزلت. '+why(e)}$('bk').disabled=false};
-$('rs').onclick=()=>$('rf').click();
-$('rf').onchange=async()=>{const f=$('rf').files[0];$('rf').value='';if(!f)return;let j;
-  try{j=JSON.parse(await f.text());if(j.format!=='podcast-backup-1'||!Array.isArray(j.versions))throw 0}catch(x){$('bm').textContent='هذا الملف مو نسخة احتياطية من هذا الموقع.';return}
-  $('bm').textContent='نرجّع السجلات…';let n=0;
-  try{const r=await restore(j,k=>{n=k;$('bm').textContent=`رجع ${k}…`});$('bm').textContent=`تم. انضاف ${r.added}، و${r.existed} موجود من قبل وما تغيّر.`}
-  catch(e){$('bm').textContent=(n?`رجع ${n} وبعدها توقف. `:'ما رجعت. ')+(e.status===400?'الملف فيه بيانات غير صحيحة.':why(e)+' تقدر تعيدها، وما يتكرر شي.')}
-  refresh()};
-$('out-btn').onclick=()=>{lockNow();location.href='/podcast/'};
 const tick=()=>$('now').textContent=full(new Date());tick();setInterval(tick,10000);
 try{const q=JSON.parse(localStorage.getItem(KEY));if(q&&q.v&&q.o)s={...blank(),...q}}catch(e){}
-show();await unlock();refresh().then(()=>{if(location.hash==='#saved')$('saved').scrollIntoView()});addEventListener('online',refresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy)refresh()});
+s.p||=[];s.x||=[];
+show();await unlock();await refresh();
+const want=location.hash.slice(1);if(want){history.replaceState(null,'',location.pathname);const r=rows.find(x=>x.id===want);
+  if(r&&(!has()||s.id===r.id&&s.base===r.version||confirm('فيه جلسة كتبتها وما انحفظت. تبي تتركها وتعدّل هذي؟'))&&!(s.id===r.id&&s.base===r.version)){const {version,versions,archived,...d}=structuredClone(r);s={...blank(),...d,base:version};draft()}
+  show()}
 </script>
 </body>
 </html>

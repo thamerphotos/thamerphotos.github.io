@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/podcast/assets/icon.png"><link rel="apple-touch-icon" href="/podcast/assets/icon.png">
+<link rel="stylesheet" href="/podcast/assets/site.css?v=ceaa0b19">
+<title>الجلسات السابقة</title>
+<style>
+main{padding-bottom:60px}
+.s{border:1px solid #111;border-radius:14px;margin-top:12px;overflow:hidden}
+.s summary{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px 16px;cursor:pointer;list-style:none}.s summary::-webkit-details-marker{display:none}
+.n{width:50px;height:50px;border-radius:10px;background:#111;color:#fff;display:grid;place-items:center;font-size:21px;font-weight:700}
+.s summary b{display:block;font-size:18px;line-height:1.4}.s summary i{font-style:normal;font-size:20px;transition:transform .15s}.s[open] summary i{transform:rotate(180deg)}
+.in{padding:2px 16px 16px;border-top:1px solid var(--line)}
+dl{margin:0}dl div{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}dt{color:var(--soft);overflow-wrap:anywhere}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.two{display:flex;justify-content:center;gap:10px}.two .link{width:auto}
+#ab{margin-top:34px}#ab>summary{padding:10px 0;cursor:pointer;color:var(--soft)}
+</style>
+</head>
+<body><main hidden>
+<div class="top ui"><a class="back" href="/podcast/">→ البودكاست</a><a href="/podcast/" tabindex="-1" aria-hidden="true"><img src="/podcast/assets/logo.png" width="545" height="364" alt=""></a></div>
+<h1>الجلسات السابقة</h1><p class="soft" id="ls" role="status">جاري التحميل…</p>
+<div id="on"></div>
+<details id="ab" hidden><summary>المؤرشفة (<span id="an"></span>)</summary><div id="ar"></div></details>
+</main>
+<script type="module">
+import '../assets/fonts.js?v=ceaa0b19';
+import {OUT,esc,dt,text,brief} from '../assets/common.js?v=ceaa0b19';
+import {list,write,rid,why} from '../assets/store.js?v=ceaa0b19';
+import {url} from '../assets/photos.js?v=ceaa0b19';
+import {unlock} from '../assets/lock.js?v=ceaa0b19';
+const $=i=>document.getElementById(i);let all=[];
+const ar=t=>/[\u0600-\u06FF]/.test(t)?'rtl':'ltr',val=(l,t)=>l==='ملاحظات'?esc(t):t.split(' · ').map(x=>`<bdi dir="${ar(x)}">${esc(x)}</bdi>`).join(' · ');
+const card=r=>{const n=OUT.filter((_,i)=>r.o?.[i]).length;return `<details class="s" data-i="${esc(r.id)}"><summary><span class="n" aria-hidden="true">${esc(r.day||'-')}</span><span><b>اليوم ${esc(r.day||'-')}</b><span class="soft">${esc(dt(new Date(r.ts),{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</span></span><i aria-hidden="true">⌄</i></summary><div class="in"><dl><div><dt>المخرجات</dt><dd>${n===OUT.length?'مكتملة':`${n} من ${OUT.length}`}</dd></div>${brief(r).map(([l,t])=>`<div><dt>${esc(l)}</dt><dd>${val(l,t)}</dd></div>`).join('')}</dl><div class="pics"></div>${r.archived?'<div class="g"><button data-a="restore" class="b">استرجاع</button></div>':'<div class="act"><button data-a="report" class="b">التقرير</button><button data-a="edit">عدّل</button></div><div class="two"><button class="link" data-a="copy">انسخ التفاصيل</button><button class="link" data-a="archive">أرشفة</button></div>'}<p class="soft" data-m role="status"></p></div></details>`};
+function fill(d){const r=all.find(x=>x.id===d.dataset.i),b=d.querySelector('.pics');if(!r?.p||b.childElementCount)return;
+  b.append(...r.p.map((x,i)=>{const a=document.createElement('a'),m=new Image();m.alt='صورة '+(i+1);a.target='_blank';a.append(m);url(x).then(u=>{m.src=a.href=u},()=>{d.querySelector('[data-m]').textContent='فيه صورة ما تحمّلت. حدّث الصفحة.'});return a}))}
+document.addEventListener('toggle',e=>{if(e.target.matches?.('.s')&&e.target.open)fill(e.target)},true);
+async function refresh(){const open=[...document.querySelectorAll('.s[open]')].map(x=>x.dataset.i),first=!all.length;
+  try{all=(await list('sessions')).sort((a,b)=>b.ts-a.ts)}catch(e){$('ls').textContent='الجلسات ما تحمّلت. '+why(e);return}
+  const on=all.filter(r=>!r.archived),ac=all.filter(r=>r.archived);
+  $('ls').textContent=on.length?'الأحدث أولًا. اضغط الجلسة وتشوف ملخصها.':'ما فيه جلسات محفوظة إلى الآن.';
+  $('on').innerHTML=on.map(card).join('');$('ar').innerHTML=ac.map(card).join('');$('an').textContent=ac.length;$('ab').hidden=!ac.length;
+  document.querySelectorAll('.s').forEach(d=>{d.open=open.includes(d.dataset.i)});if(first&&on.length)document.querySelector('.s').open=true}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const d=b.closest('.s'),r=all.find(x=>x.id===d.dataset.i),m=d.querySelector('[data-m]'),a=b.dataset.a;
+  if(a==='report')location.href='/podcast/report/#'+r.id;
+  else if(a==='edit')location.href='/podcast/log/#'+r.id;
+  else if(a==='copy'){try{await navigator.clipboard.writeText(text(r));m.textContent='انتسخت كل التفاصيل.'}catch(x){m.textContent='المتصفح ما سمح بالنسخ. استخدم التقرير.'}}
+  else{b.disabled=true;m.textContent='لحظة…';b.dataset.r||=rid();try{await write({id:r.id,rid:b.dataset.r,base:r.version,action:a});await refresh()}catch(x){b.disabled=false;m.textContent='ما تمّت. '+(x.status===409?'الجلسة تعدّلت من مكان ثاني. حدّث الصفحة.':why(x))}}});
+await unlock();refresh();
+</script></body>
+</html>
