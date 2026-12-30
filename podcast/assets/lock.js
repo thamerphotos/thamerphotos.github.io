@@ -1,5 +1,5 @@
 // شاشة الدخول المشتركة. تنتهي لما يكون السجل مفتوح وجاهز.
-import { connect, locked, lockNow, openPin, session, setup, why } from './store.js?v=008c09e6';
+import { connect, locked, lockNow, openPin, session, setup, why } from './store.js?v=eca87e77';
 // الرقم السري مع كل دخول: أي فتح جاي من برا صفحات البودكاست يقفل، وكذلك الرجوع بعد ١٠ دقايق
 const inside = () => { const t = performance.getEntriesByType('navigation')[0]?.type; try { return t === 'reload' || t === 'back_forward' || document.referrer.startsWith(location.origin + '/podcast'); } catch { return false; } };
 let away = 0;
@@ -25,7 +25,7 @@ export async function unlock() {
         if (await openPin(f.pin.value.trim())) return; fails++; f.pin.value = ''; return 'كلمة المرور غير صحيحة.'; });
       if (r === 'alt') alt = true;
     } else {
-      const r = await submit(`<h1>أول دخول من هذا الجهاز</h1><p class="soft">${note || 'الصق رمز GitHub مرة وحدة، وبعدها تدخل بكلمة المرور فقط.'}</p><form class="g"><label>رمز الوصول<input name="token" type="password" autocomplete="off" dir="ltr" placeholder="github_pat_…" required></label><label>اختر كلمة مرور (أرقام)<input name="pin" type="password" inputmode="numeric" minlength="4" autocomplete="new-password" required></label><button class="b">دخول</button><p role="alert"></p></form>${locked() ? '<button class="link" data-alt>رجوع لكلمة المرور</button>' : ''}`, f => setup(f.token.value.trim(), f.pin.value.trim()));
+      const r = await submit(`<h1>أول دخول من هذا الجهاز</h1>${note ? `<p class="soft">${note}</p>` : ''}<form class="g"><label>رمز الوصول<input name="token" type="password" autocomplete="off" dir="ltr" required></label><label>اختر كلمة مرور (أرقام)<input name="pin" type="password" inputmode="numeric" minlength="4" autocomplete="new-password" required></label><button class="b">دخول</button><p role="alert"></p></form>${locked() ? '<button class="link" data-alt>رجوع لكلمة المرور</button>' : ''}`, f => setup(f.token.value.trim(), f.pin.value.trim()));
       alt = false; if (r === 'alt') note = '';
     }
   }
