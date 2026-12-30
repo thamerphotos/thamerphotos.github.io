@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/podcast/assets/icon.png"><link rel="apple-touch-icon" href="/podcast/assets/icon.png">
-<link rel="stylesheet" href="/podcast/assets/site.css?v=ceaa0b19">
+<link rel="stylesheet" href="/podcast/assets/site.css?v=c31b3b6a">
 <title>تقرير الجلسة</title>
 <style>
 main{max-width:860px;padding-bottom:60px}
@@ -41,11 +41,11 @@ main{max-width:860px;padding-bottom:60px}
 <article id="sheet" hidden></article>
 </main>
 <script type="module">
-import {fontReady,pickFonts} from '../assets/fonts.js?v=ceaa0b19';
-import {CARD,OUT,LIGHT,esc,dt} from '../assets/common.js?v=ceaa0b19';
-import {list,why} from '../assets/store.js?v=ceaa0b19';
-import {bytes,url} from '../assets/photos.js?v=ceaa0b19';
-import {unlock} from '../assets/lock.js?v=ceaa0b19';
+import {fontReady,pickFonts} from '../assets/fonts.js?v=c31b3b6a';
+import {CARD,OUT,LIGHT,esc,dt} from '../assets/common.js?v=c31b3b6a';
+import {list,why} from '../assets/store.js?v=c31b3b6a';
+import {bytes,url} from '../assets/photos.js?v=c31b3b6a';
+import {unlock} from '../assets/lock.js?v=c31b3b6a';
 await unlock();
 const $=i=>document.getElementById(i),NONE='ما انكتب';
 let rows=[],r=null,font=await fontReady;
@@ -67,7 +67,7 @@ $('pick').onchange=()=>{r=rows.find(x=>x.id===$('pick').value);history.replaceSt
 $('pdf').onclick=()=>{if(!(font.regular&&font.bold)&&!confirm('خط ثمانية ما هو محمّل، والتقرير بيطلع بخط ثاني. تكمّل؟'))return;print()};
 const script=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.append(s)});
 $('word').onclick=async()=>{const b=$('word');b.disabled=true;$('st').textContent='نجهّز ملف Word…';
-  try{if(!window.docx)await script('/podcast/assets/docx.js?v=ceaa0b19');
+  try{if(!window.docx)await script('/podcast/assets/docx.js?v=c31b3b6a');
     const D=window.docx,F='thmanyah sans',m=model(r);
     // الأرقام والإنجليزي في مقاطع LTR عشان ما ينقلب ترتيبها داخل السطر العربي
     const runs=(t,o={})=>String(t).split('\n').flatMap((ln,i)=>(ln.match(/[A-Za-z0-9](?:[A-Za-z0-9 .\/:%+,\-–]*[A-Za-z0-9%])?|[^A-Za-z0-9]+/g)||['']).map((x,j)=>new D.TextRun({text:/[A-Za-z0-9]/.test(x)?'\u200E'+x+'\u200E':x,break:i&&!j?1:undefined,font:{ascii:F,hAnsi:F,cs:F,eastAsia:F},size:o.size||20,sizeComplexScript:o.size||20,bold:!!o.bold,boldComplexScript:!!o.bold,color:o.color||'111111',rightToLeft:!/[A-Za-z0-9]/.test(x)})));

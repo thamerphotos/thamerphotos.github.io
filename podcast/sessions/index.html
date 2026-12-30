@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/podcast/assets/icon.png"><link rel="apple-touch-icon" href="/podcast/assets/icon.png">
-<link rel="stylesheet" href="/podcast/assets/site.css?v=ceaa0b19">
+<link rel="stylesheet" href="/podcast/assets/site.css?v=c31b3b6a">
 <title>الجلسات السابقة</title>
 <style>
 main{padding-bottom:60px}
@@ -27,11 +27,11 @@ dl{margin:0}dl div{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:
 <details id="ab" hidden><summary>المؤرشفة (<span id="an"></span>)</summary><div id="ar"></div></details>
 </main>
 <script type="module">
-import '../assets/fonts.js?v=ceaa0b19';
-import {OUT,esc,dt,text,brief} from '../assets/common.js?v=ceaa0b19';
-import {list,write,rid,why} from '../assets/store.js?v=ceaa0b19';
-import {url} from '../assets/photos.js?v=ceaa0b19';
-import {unlock} from '../assets/lock.js?v=ceaa0b19';
+import '../assets/fonts.js?v=c31b3b6a';
+import {OUT,esc,dt,text,brief} from '../assets/common.js?v=c31b3b6a';
+import {list,write,rid,why} from '../assets/store.js?v=c31b3b6a';
+import {url} from '../assets/photos.js?v=c31b3b6a';
+import {unlock} from '../assets/lock.js?v=c31b3b6a';
 const $=i=>document.getElementById(i);let all=[];
 const ar=t=>/[\u0600-\u06FF]/.test(t)?'rtl':'ltr',val=(l,t)=>l==='ملاحظات'?esc(t):t.split(' · ').map(x=>`<bdi dir="${ar(x)}">${esc(x)}</bdi>`).join(' · ');
 const card=r=>{const n=OUT.filter((_,i)=>r.o?.[i]).length;return `<details class="s" data-i="${esc(r.id)}"><summary><span class="n" aria-hidden="true">${esc(r.day||'-')}</span><span><b>اليوم ${esc(r.day||'-')}</b><span class="soft">${esc(dt(new Date(r.ts),{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</span></span><i aria-hidden="true">⌄</i></summary><div class="in"><dl><div><dt>المخرجات</dt><dd>${n===OUT.length?'مكتملة':`${n} من ${OUT.length}`}</dd></div>${brief(r).map(([l,t])=>`<div><dt>${esc(l)}</dt><dd>${val(l,t)}</dd></div>`).join('')}</dl><div class="pics"></div>${r.archived?'<div class="g"><button data-a="restore" class="b">استرجاع</button></div>':'<div class="act"><button data-a="report" class="b">التقرير</button><button data-a="edit">عدّل</button></div><div class="two"><button class="link" data-a="copy">انسخ التفاصيل</button><button class="link" data-a="archive">أرشفة</button></div>'}<p class="soft" data-m role="status"></p></div></details>`};

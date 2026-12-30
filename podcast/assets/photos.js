@@ -1,5 +1,5 @@
 // الصور: تتصغّر على الجهاز، وتبقى فيه لين تنحفظ في المستودع الخاص
-import { getPhoto, putPhoto, rid } from './store.js?v=ceaa0b19';
+import { getPhoto, putPhoto, rid } from './store.js?v=c31b3b6a';
 const mem = new Map(), urls = new Map(), MAX = 2000;
 const db = () => new Promise((ok, no) => { const r = indexedDB.open('podcast-photos', 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const tx = async (mode, fn) => { const d = await db(); try { return await new Promise((ok, no) => { const t = d.transaction('p', mode), q = fn(t.objectStore('p')); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); }); } finally { d.close(); } };
