@@ -1,10 +1,5 @@
 // شاشة الدخول المشتركة. تنتهي لما يكون السجل مفتوح وجاهز.
-import { connect, locked, lockNow, openPin, session, setup, why } from './store.js?v=a62105a0';
-const STEPS = `<ol>
-<li>وأنت داخل بحساب <b>thamerphotos</b>، افتح <a href="https://github.com/new?name=podcast-data&visibility=private" target="_blank" rel="noopener">صفحة مستودع جديد</a>. تأكد إن الاسم <bdi>podcast-data</bdi> واختر <b>Private</b>، ثم <b>Create repository</b>.</li>
-<li>افتح <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">رموز الوصول</a>، اضغط رمز <b>thamer</b> ثم <b>Edit</b>.</li>
-<li>في <b>Repository access</b> أضف <bdi>podcast-data</bdi> جنب مستودع الموقع، ثم <b>Update</b>. الرمز نفسه ما يتغيّر.</li>
-</ol>`;
+import { connect, locked, lockNow, openPin, session, setup, why } from './store.js?v=e6c5ccea';
 // الرقم السري مع كل دخول: أي فتح جاي من برا صفحات البودكاست يقفل، وكذلك الرجوع بعد ١٠ دقايق
 const inside = () => { const t = performance.getEntriesByType('navigation')[0]?.type; try { return t === 'reload' || t === 'back_forward' || document.referrer.startsWith(location.origin + '/podcast'); } catch { return false; } };
 let away = 0;
@@ -19,7 +14,7 @@ export async function unlock() {
     if (session()) {
       try { await connect(); box.remove(); main.hidden = false; return; }
       catch (e) {
-        if (e.code === 'norepo' || e.code === 'public') { await submit(`<h1>باقي مكان الحفظ</h1><p class="soft">${e.code === 'public' ? why(e) : 'سجلاتك تنحفظ في مستودع خاص ما يشوفه غيرك. تسويه مرة وحدة.'}</p>${STEPS}<form class="g"><button class="b">سويتها، افتح السجل</button><p role="alert"></p></form>`, async () => { try { await connect(); } catch (x) { return x.code === 'norepo' ? 'ما وصلنا للمستودع إلى الآن. تأكد من الخطوة ٣.' : why(x); } }); continue; }
+        if (e.code === 'norepo' || e.code === 'public') { await submit(`<h1>ما وصلنا لمكان الحفظ</h1><p class="soft">${e.code === 'public' ? why(e) : 'تأكد إن رمز GitHub مسموح له يوصل لمستودع podcast-data.'}</p><form class="g"><button class="b">جرّب مرة ثانية</button><p role="alert"></p></form>`, async () => { try { await connect(); } catch (x) { return x.code === 'norepo' ? 'ما وصلنا للمستودع إلى الآن.' : why(x); } }); continue; }
         if (e.status !== 401) { await submit(`<h1>ما فتح السجل</h1><p>${why(e)}</p><form class="g"><button class="b">جرّب مرة ثانية</button><p role="alert"></p></form>`, async () => { await connect(); }); continue; }
         alt = true; note = why(e).split('.')[0] + '.';
       }
@@ -30,7 +25,7 @@ export async function unlock() {
         if (await openPin(f.pin.value.trim())) return; fails++; f.pin.value = ''; return 'كلمة المرور غير صحيحة.'; });
       if (r === 'alt') alt = true;
     } else {
-      const r = await submit(`<h1>أول دخول من هذا الجهاز</h1><p class="soft">${note || 'الصق رمز GitHub مرة وحدة، وبعدها تدخل بكلمة المرور فقط.'}</p><form class="g"><label>رمز الوصول<input name="token" type="password" autocomplete="off" dir="ltr" placeholder="github_pat_…" required></label><label>اختر كلمة مرور (أرقام)<input name="pin" type="password" inputmode="numeric" minlength="4" autocomplete="new-password" required></label><button class="b">دخول</button><p role="alert"></p></form>${locked() ? '<button class="link" data-alt>رجوع لكلمة المرور</button>' : ''}<details><summary>أول مرة تستخدم السجل؟</summary>${STEPS}</details>`, f => setup(f.token.value.trim(), f.pin.value.trim()));
+      const r = await submit(`<h1>أول دخول من هذا الجهاز</h1><p class="soft">${note || 'الصق رمز GitHub مرة وحدة، وبعدها تدخل بكلمة المرور فقط.'}</p><form class="g"><label>رمز الوصول<input name="token" type="password" autocomplete="off" dir="ltr" placeholder="github_pat_…" required></label><label>اختر كلمة مرور (أرقام)<input name="pin" type="password" inputmode="numeric" minlength="4" autocomplete="new-password" required></label><button class="b">دخول</button><p role="alert"></p></form>${locked() ? '<button class="link" data-alt>رجوع لكلمة المرور</button>' : ''}`, f => setup(f.token.value.trim(), f.pin.value.trim()));
       alt = false; if (r === 'alt') note = '';
     }
   }

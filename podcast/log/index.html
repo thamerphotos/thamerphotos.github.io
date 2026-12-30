@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/podcast/assets/icon.png"><link rel="apple-touch-icon" href="/podcast/assets/icon.png">
-<link rel="stylesheet" href="/podcast/assets/site.css?v=a62105a0">
+<link rel="stylesheet" href="/podcast/assets/site.css?v=e6c5ccea">
 <title>تسجيل جلسة</title>
 </head>
 <body>
@@ -43,11 +43,11 @@ summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid var(--line
 <style>#bar{position:fixed;inset-inline:0;bottom:0;background:#fff;border-top:1px solid #111;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}#bar div{max-width:648px;margin:auto}#msg{font-size:15px;padding-bottom:6px}</style>
 <div id="bar"><div><p id="msg" role="status" hidden></p><button id="save" class="b">احفظ الجلسة</button><button id="cancel" style="margin-top:8px" hidden>إلغاء التعديل</button></div></div>
 <script type="module">
-import '../assets/fonts.js?v=a62105a0';
-import {CARD,OUT,LIGHT,REQ,esc,full} from '../assets/common.js?v=a62105a0';
-import {rid,why,list as load,write} from '../assets/store.js?v=a62105a0';
-import {prepare,upload,url} from '../assets/photos.js?v=a62105a0';
-import {unlock} from '../assets/lock.js?v=a62105a0';
+import '../assets/fonts.js?v=e6c5ccea';
+import {CARD,OUT,LIGHT,REQ,esc,full} from '../assets/common.js?v=e6c5ccea';
+import {rid,why,list as load,write} from '../assets/store.js?v=e6c5ccea';
+import {prepare,upload,url} from '../assets/photos.js?v=e6c5ccea';
+import {unlock} from '../assets/lock.js?v=e6c5ccea';
 const $=i=>document.getElementById(i),KEY='shoot-log-draft',F=['day','loc','ep','st','at','note'],K=CARD.flatMap(c=>c[1]);
 const blank=()=>({day:'1',v:{},o:{},p:[],x:[]});
 let s=blank(),rows=[],all=[],busy=false,force=false;
