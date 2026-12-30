@@ -6,14 +6,14 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/podcast/assets/icon.png"><link rel="apple-touch-icon" href="/podcast/assets/icon.png">
-<link rel="stylesheet" href="/podcast/assets/site.css?v=eca87e77">
+<link rel="stylesheet" href="/podcast/assets/site.css?v=d3ca59c6">
 <title>الجلسات السابقة</title>
 <style>
 main{padding-bottom:60px}
 .s{border:1px solid #111;border-radius:14px;margin-top:12px;overflow:hidden}
-.s summary{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px 16px;cursor:pointer;list-style:none}.s summary::-webkit-details-marker{display:none}
+.s summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 16px;cursor:pointer;list-style:none}.s summary::-webkit-details-marker{display:none}
 .n{width:50px;height:50px;border-radius:10px;background:#111;color:#fff;display:grid;place-items:center;font-size:21px;font-weight:700}
-.s summary b{display:block;font-size:18px;line-height:1.4}.s summary i{font-style:normal;font-size:20px;transition:transform .15s}.s[open] summary i{transform:rotate(180deg)}
+.s summary b{display:block;overflow-wrap:anywhere;font-size:18px;line-height:1.4}.s summary i{font-style:normal;font-size:20px;transition:transform .15s}.s[open] summary i{transform:rotate(180deg)}
 .in{padding:2px 16px 16px;border-top:1px solid var(--line)}
 dl{margin:0}dl div{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}dt{color:var(--soft);overflow-wrap:anywhere}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.two{display:flex;justify-content:center;gap:10px}.two .link{width:auto}
@@ -29,14 +29,14 @@ dl{margin:0}dl div{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:
 <details id="ab" hidden><summary>المؤرشفة (<span id="an"></span>)</summary><div id="ar"></div></details>
 </main>
 <script type="module">
-import '../assets/fonts.js?v=eca87e77';
-import {OUT,esc,dt,text,brief} from '../assets/common.js?v=eca87e77';
-import {list,write,rid,why} from '../assets/store.js?v=eca87e77';
-import {url} from '../assets/photos.js?v=eca87e77';
-import {unlock} from '../assets/lock.js?v=eca87e77';
+import '../assets/fonts.js?v=d3ca59c6';
+import {OUT,esc,dt,text,brief,title} from '../assets/common.js?v=d3ca59c6';
+import {list,write,rid,why} from '../assets/store.js?v=d3ca59c6';
+import {url} from '../assets/photos.js?v=d3ca59c6';
+import {unlock} from '../assets/lock.js?v=d3ca59c6';
 const $=i=>document.getElementById(i);let all=[];
 const ar=t=>/[\u0600-\u06FF]/.test(t)?'rtl':'ltr',val=(l,t)=>l==='ملاحظات'?esc(t):t.split(' · ').map(x=>`<bdi dir="${ar(x)}">${esc(x)}</bdi>`).join(' · ');
-const card=r=>{const n=OUT.filter((_,i)=>r.o?.[i]).length;return `<details class="s" data-i="${esc(r.id)}"><summary><span class="n" aria-hidden="true">${esc(r.day||'-')}</span><span><b>اليوم ${esc(r.day||'-')}</b><span class="soft">${esc(dt(new Date(r.ts),{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</span></span><i aria-hidden="true">⌄</i></summary><div class="in"><dl><div><dt>المخرجات</dt><dd>${n===OUT.length?'مكتملة':`${n} من ${OUT.length}`}</dd></div>${brief(r).map(([l,t])=>`<div><dt>${esc(l)}</dt><dd>${val(l,t)}</dd></div>`).join('')}</dl><div class="pics"></div>${r.archived?'<div class="g"><button data-a="restore" class="b">استرجاع</button></div>':'<div class="act"><button data-a="report" class="b">التقرير</button><button data-a="edit">عدّل</button></div><div class="two"><button class="link" data-a="copy">انسخ التفاصيل</button><button class="link" data-a="archive">أرشفة</button></div>'}<p class="soft" data-m role="status"></p></div></details>`};
+const card=r=>{const n=OUT.filter((_,i)=>r.o?.[i]).length;return `<details class="s" data-i="${esc(r.id)}"><summary><span class="n" aria-hidden="true">${esc(r.day||'-')}</span><span><b>${esc(title(r))}</b><span class="soft">${r.ep?.trim()?`اليوم ${esc(r.day||'-')} · `:''}${esc(dt(new Date(r.ts),{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</span></span><i aria-hidden="true">⌄</i></summary><div class="in"><dl><div><dt>المخرجات</dt><dd>${n===OUT.length?'مكتملة':`${n} من ${OUT.length}`}</dd></div>${brief(r).map(([l,t])=>`<div><dt>${esc(l)}</dt><dd>${val(l,t)}</dd></div>`).join('')}</dl><div class="pics"></div>${r.archived?'<div class="g"><button data-a="restore" class="b">استرجاع</button></div>':'<div class="act"><button data-a="report" class="b">التقرير</button><button data-a="edit">عدّل</button></div><div class="two"><button class="link" data-a="copy">انسخ التفاصيل</button><button class="link" data-a="archive">أرشفة</button></div>'}<p class="soft" data-m role="status"></p></div></details>`};
 function fill(d){const r=all.find(x=>x.id===d.dataset.i),b=d.querySelector('.pics');if(!r?.p||b.childElementCount)return;
   b.append(...r.p.map((x,i)=>{const a=document.createElement('a'),m=new Image();m.alt='صورة '+(i+1);a.target='_blank';a.append(m);url(x).then(u=>{m.src=a.href=u},()=>{d.querySelector('[data-m]').textContent='فيه صورة ما تحمّلت. حدّث الصفحة.'});return a}))}
 document.addEventListener('toggle',e=>{if(e.target.matches?.('.s')&&e.target.open)fill(e.target)},true);

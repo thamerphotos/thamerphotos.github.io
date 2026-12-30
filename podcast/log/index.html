@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/podcast/assets/icon.png"><link rel="apple-touch-icon" href="/podcast/assets/icon.png">
-<link rel="stylesheet" href="/podcast/assets/site.css?v=eca87e77">
+<link rel="stylesheet" href="/podcast/assets/site.css?v=d3ca59c6">
 <title>تسجيل جلسة</title>
 </head>
 <body>
@@ -23,7 +23,7 @@ summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid var(--line
 <p class="miss" id="rq" role="status"></p>
 <label class="f"><span>اليوم رقم</span><input id="f-day" type="number" inputmode="numeric" min="1" max="999"></label>
 <label class="f"><span>المكان</span><input id="f-loc" placeholder="اسم الاستوديو والحي"></label>
-<label class="f"><span>الحلقة</span><input id="f-ep" placeholder="اختياري"></label>
+<label class="f"><span>الحلقة</span><input id="f-ep" maxlength="300" placeholder="اسمها يصير عنوان الجلسة"></label>
 <label class="f"><span>بداية الجلسة</span><input id="f-st" type="time"></label>
 <div class="f" role="group" aria-labelledby="dl"><span id="dl">مدة التصوير</span><div class="du"><label><input id="dh" type="number" inputmode="numeric" min="0" max="99" placeholder="0">ساعة</label><label><input id="dm" type="number" inputmode="numeric" min="0" max="59" placeholder="0">دقيقة</label></div></div>
 <details><summary>جلسة بتاريخ ثاني؟</summary><div><label class="f"><span>التاريخ والوقت</span><input id="f-at" type="datetime-local"></label></div></details>
@@ -45,11 +45,11 @@ summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid var(--line
 <style>#bar{position:fixed;inset-inline:0;bottom:0;background:#fff;border-top:1px solid #111;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}#bar div{max-width:648px;margin:auto}#msg{font-size:15px;padding-bottom:6px}</style>
 <div id="bar"><div><p id="msg" role="status" hidden></p><button id="save" class="b">احفظ الجلسة</button><button id="cancel" style="margin-top:8px" hidden>إلغاء التعديل</button></div></div>
 <script type="module">
-import '../assets/fonts.js?v=eca87e77';
-import {CARD,OUT,LIGHT,REQ,esc,full} from '../assets/common.js?v=eca87e77';
-import {rid,why,list as load,write} from '../assets/store.js?v=eca87e77';
-import {prepare,upload,url} from '../assets/photos.js?v=eca87e77';
-import {unlock} from '../assets/lock.js?v=eca87e77';
+import '../assets/fonts.js?v=d3ca59c6';
+import {CARD,OUT,LIGHT,REQ,esc,full,title} from '../assets/common.js?v=d3ca59c6';
+import {rid,why,list as load,write} from '../assets/store.js?v=d3ca59c6';
+import {prepare,upload,url} from '../assets/photos.js?v=d3ca59c6';
+import {unlock} from '../assets/lock.js?v=d3ca59c6';
 const $=i=>document.getElementById(i),KEY='shoot-log-draft',F=['day','loc','ep','st','at','note'],K=CARD.flatMap(c=>c[1]);
 const blank=()=>({day:'1',v:{},o:{},p:[],x:[]});
 let s=blank(),rows=[],all=[],busy=false,force=false;
@@ -84,7 +84,7 @@ $('pf').onchange=async()=>{const fs=[...$('pf').files];$('pf').value='';const to
 async function refresh(){try{all=(await load('sessions')).sort((a,b)=>b.ts-a.ts);rows=all.filter(r=>!r.archived);$('last').hidden=!rows.length}catch(e){say('الجلسات السابقة ما تحمّلت. '+why(e))}}
 document.addEventListener('input',e=>{const i=e.target.id;if(i.startsWith('f-'))s[i.slice(2)]=e.target.value;else if(i.startsWith('v-'))s.v[i.slice(2)]=e.target.value;else if(/^o\d/.test(i))s.o[i.slice(1)]=e.target.checked;else return;touch()});
 $('plan').onclick=()=>{CARD.filter(c=>c[2]).forEach(c=>c[1].forEach(([k,,p])=>{if(p&&!Array.isArray(p)&&!s.v[k])s.v[k]=p}));show();draft();say('تعبّت. طابقها مع شاشة كل كاميرا قبل الحفظ.')};
-$('last').onclick=()=>{const r=rows.find(x=>x.id!==s.id);if(!r)return;s.v={...r.v};s.x=structuredClone(r.x||[]);if(!s.loc)s.loc=r.loc||'';show();draft();say('انتسخت من اليوم '+r.day+'. عدّل اللي تغيّر.')};
+$('last').onclick=()=>{const r=rows.find(x=>x.id!==s.id);if(!r)return;s.v={...r.v};s.x=structuredClone(r.x||[]);if(!s.loc)s.loc=r.loc||'';show();draft();say('انتسخت من «'+title(r)+'». عدّل اللي تغيّر.')};
 $('imp').onclick=()=>{let c=null,n=0;for(const l of $('paste').value.split('\n').map(x=>x.trim())){const h=CARD.find(x=>x[0]===l);if(h){c=h;continue}if(!c||!l.startsWith('- '))continue;for(const [k,lb] of c[1])if(l.startsWith(`- ${lb}: `)){const v=l.slice(lb.length+4).trim();if(v&&v!=='ما انكتب'){s.v[k]=v;n++}break}}show();draft();$('im').textContent=n?`تعبّى ${n} خانة.`:'ما لقيت إعدادات في النص. انسخ البطاقة كاملة من قائمة الاختبار.'};
 $('cancel').onclick=()=>{s=blank();show();draft();say('')};
 $('save').onclick=async()=>{

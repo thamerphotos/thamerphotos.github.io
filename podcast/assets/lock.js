@@ -1,5 +1,5 @@
 // شاشة الدخول المشتركة. تنتهي لما يكون السجل مفتوح وجاهز.
-import { connect, locked, lockNow, openPin, session, setup, why } from './store.js?v=eca87e77';
+import { connect, locked, lockNow, openPin, session, setup, why } from './store.js?v=d3ca59c6';
 // الرقم السري مع كل دخول: أي فتح جاي من برا صفحات البودكاست يقفل، وكذلك الرجوع بعد ١٠ دقايق
 const inside = () => { const t = performance.getEntriesByType('navigation')[0]?.type; try { return t === 'reload' || t === 'back_forward' || document.referrer.startsWith(location.origin + '/podcast'); } catch { return false; } };
 let away = 0;
