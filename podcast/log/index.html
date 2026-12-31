@@ -6,14 +6,14 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/podcast/assets/icon.png"><link rel="apple-touch-icon" href="/podcast/assets/icon.png">
-<link rel="stylesheet" href="/podcast/assets/site.css?v=cd0f7fa5">
+<link rel="stylesheet" href="/podcast/assets/site.css?v=b09c9f83">
 <title>تسجيل جلسة</title>
 </head>
 <body>
 <main hidden>
 <style>
 .f{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px;align-items:center;margin-top:8px}
-.du{display:grid;grid-template-columns:1fr 1fr;gap:8px}.du label{display:flex;align-items:center;gap:6px;font-size:15px}.du input{min-width:0;flex:1;width:100%;padding-inline:8px}
+.f>select+*{grid-column:2}.du[hidden]{display:none}.du{display:grid;grid-template-columns:1fr 1fr;gap:8px}.du label{display:flex;align-items:center;gap:6px;font-size:15px}.du input{min-width:0;flex:1;width:100%;padding-inline:8px}
 #now{font-weight:600;margin-top:2px}
 summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid var(--line)}details>div{padding-bottom:16px}
 </style>
@@ -22,10 +22,10 @@ summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid var(--line
 <p id="now"></p><p class="soft" id="ed0">اليوم والوقت يتسجلون لحالهم وقت الحفظ.</p>
 <p class="miss" id="rq" role="status"></p>
 <label class="f"><span>اليوم رقم</span><input id="f-day" type="number" inputmode="numeric" min="1" max="999"></label>
-<label class="f"><span>المكان</span><input id="f-loc" placeholder="اسم الاستوديو والحي"></label>
-<label class="f"><span>الحلقة</span><input id="f-ep" maxlength="300" placeholder="اسمها يصير عنوان الجلسة"></label>
+<div class="f"><span>المكان</span><select data-c aria-label="المكان"></select><input id="f-loc" hidden aria-label="اكتب المكان" placeholder="اسم الاستوديو والحي"></div>
+<div class="f"><span>الحلقة</span><select data-c aria-label="الحلقة"></select><input id="f-ep" hidden maxlength="300" aria-label="اكتب اسم الحلقة" placeholder="اسمها يصير عنوان الجلسة"></div>
 <label class="f"><span>بداية الجلسة</span><input id="f-st" type="time"></label>
-<div class="f" role="group" aria-labelledby="dl"><span id="dl">مدة التصوير</span><div class="du"><label><input id="dh" type="number" inputmode="numeric" min="0" max="99" placeholder="0">ساعة</label><label><input id="dm" type="number" inputmode="numeric" min="0" max="59" placeholder="0">دقيقة</label></div></div>
+<div class="f" role="group" aria-labelledby="dl"><span id="dl">مدة التصوير</span><select id="dq" aria-labelledby="dl"></select><div class="du" hidden><label><input id="dh" type="number" inputmode="numeric" min="0" max="99" placeholder="0">ساعة</label><label><input id="dm" type="number" inputmode="numeric" min="0" max="59" placeholder="0">دقيقة</label></div></div>
 <details><summary>جلسة بتاريخ ثاني؟</summary><div><label class="f"><span>التاريخ والوقت</span><input id="f-at" type="datetime-local"></label></div></details>
 <style>
 .c{display:grid;grid-template-columns:44px 1fr;align-items:center;border-bottom:1px solid var(--line)}.c label{padding:11px 0;cursor:pointer}
@@ -33,8 +33,8 @@ summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid var(--line
 .c input:checked{background:#111}.c input:checked::after{content:"✓";color:#fff;font-weight:700;font-size:17px;line-height:1}
 </style>
 <h2>لا تطلع من الموقع بدونها</h2><div id="out"></div>
-<h2>الإعدادات</h2><p class="soft">الرمادي هو المخطط. اكتب اللي استخدمته فعلًا.</p>
-<div class="g"><button id="last" hidden>انسخ إعدادات آخر جلسة محفوظة</button><button id="plan">عبّي الفاضي في الكاميرتين بالمخطط</button></div>
+<h2>الإعدادات</h2><p class="soft">اختر اللي استخدمته فعلًا. لو مو موجود، اختر «أخرى» واكتبه، ويطلع لك جاهز المرة الجاية.</p>
+<div class="g"><button id="last" class="b" hidden>انسخ إعدادات آخر جلسة محفوظة</button><button id="plan">عبّي الفاضي في الكاميرتين بالمخطط</button></div>
 <details><summary>عندي بطاقة إعدادات منسوخة من قائمة الاختبار</summary><div class="g" style="margin:0"><textarea id="paste" rows="4" aria-label="الصق البطاقة هنا" placeholder="الصق البطاقة هنا"></textarea><button id="imp">عبّي منها</button><p id="im"></p></div></details>
 <div id="card"></div>
 <details id="xd"><summary>إضاءات ثانية <span id="xn"></span></summary><div><div id="xs"></div><div class="g"><button type="button" id="xa">أضف إضاءة</button></div></div></details>
@@ -45,22 +45,35 @@ summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid var(--line
 <style>#bar{position:fixed;inset-inline:0;bottom:0;background:#fff;border-top:1px solid #111;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}#bar div{max-width:648px;margin:auto}#msg{font-size:15px;padding-bottom:6px}</style>
 <div id="bar"><div><p id="msg" role="status" hidden></p><button id="save" class="b">احفظ الجلسة</button><button id="cancel" style="margin-top:8px" hidden>إلغاء التعديل</button></div></div>
 <script type="module">
-import '../assets/fonts.js?v=cd0f7fa5';
-import {CARD,OUT,LIGHT,REQ,esc,full,title} from '../assets/common.js?v=cd0f7fa5';
-import {rid,why,list as load,write} from '../assets/store.js?v=cd0f7fa5';
-import {prepare,upload,url} from '../assets/photos.js?v=cd0f7fa5';
-import {unlock} from '../assets/lock.js?v=cd0f7fa5';
+import '../assets/fonts.js?v=b09c9f83';
+import {CARD,OUT,LIGHT,REQ,esc,full,title,dur} from '../assets/common.js?v=b09c9f83';
+import {rid,why,list as load,write} from '../assets/store.js?v=b09c9f83';
+import {prepare,upload,url} from '../assets/photos.js?v=b09c9f83';
+import {unlock} from '../assets/lock.js?v=b09c9f83';
+import {choices,TIMES} from '../assets/choices.js?v=b09c9f83';
 const $=i=>document.getElementById(i),KEY='shoot-log-draft',F=['day','loc','ep','st','at','note'],K=CARD.flatMap(c=>c[1]);
 const blank=()=>({day:'1',v:{},o:{},p:[],x:[]});
 let s=blank(),rows=[],all=[],busy=false,force=false;
 const draft=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
 const say=t=>{$('msg').hidden=!t;$('msg').textContent=t};
 $('out').innerHTML=OUT.map((t,i)=>`<div class="c"><input type="checkbox" id="o${i}"><label for="o${i}">${t}</label></div>`).join('');
-$('card').innerHTML=CARD.map(([t,f])=>`<details><summary>${t}</summary><div>${f.map(([k,l,p,h])=>`<label class="f"><span>${l}</span>${Array.isArray(p)?`<select id="v-${k}"><option value="">اختر</option>${p.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input id="v-${k}" placeholder="${esc(h||p)}">`}</label>`).join('')}</div></details>`).join('');
+const pick=(l,attr,h)=>`<div class="f"><span>${l}</span><select data-c aria-label="${esc(l)}"></select><input ${attr} hidden maxlength="300" aria-label="اكتب ${esc(l)}" placeholder="${esc(h)}"></div>`;
+const P=Object.fromEntries(K.map(([k,,p])=>[k,p]));
+$('card').innerHTML=CARD.map(([t,f])=>`<details><summary>${t}</summary><div>${f.map(([k,l,p,h])=>pick(l,`id="v-${k}"`,h||(Array.isArray(p)?'اكتبها هنا':p))).join('')}</div></details>`).join('');
+// القائمة واجهة للمربع اللي بعدها: القيمة نفسها دايم في المربع، ويظهر مع «أخرى» فقط
+const OTHER='__';
+function sync(keep){for(const q of document.querySelectorAll('select[data-c]')){const i=q.nextElementSibling;if(i===document.activeElement||q===document.activeElement&&keep)continue;
+  const [kind,k]=i.dataset.k?['x',i.dataset.k]:i.id.split('-'),list=choices(kind,k,rows,P[k]),v=i.value,other=v?!list.includes(v):!!keep&&q.value===OTHER;
+  q.innerHTML='<option value="">اختر</option>'+list.map(o=>`<option>${esc(o)}</option>`).join('')+`<option value="${OTHER}">أخرى</option>`;
+  q.value=other?OTHER:v;i.hidden=!other}
+  $('dq').value=!+s.du?(keep&&$('dq').value===OTHER?OTHER:''):TIMES.includes(+s.du)?s.du:OTHER;document.querySelector('.du').hidden=$('dq').value!==OTHER}
+$('dq').innerHTML='<option value="">اختر</option>'+TIMES.map(m=>`<option value="${m}">${dur(m)}</option>`).join('')+`<option value="${OTHER}">أخرى</option>`;
+$('dq').onchange=()=>{const o=$('dq').value===OTHER,m=o?0:+$('dq').value;document.querySelector('.du').hidden=!o;$('dh').value=Math.floor(m/60)||'';$('dm').value=m%60||'';$('dh').oninput();if(o)$('dh').focus()};
+document.addEventListener('change',e=>{const q=e.target;if(!q.matches('select[data-c]'))return;const i=q.nextElementSibling,o=q.value===OTHER;i.hidden=!o;i.value=o?'':q.value;i.dispatchEvent(new Event('input',{bubbles:true}));if(o)i.focus()});
 // المدة تنحفظ بالدقايق
 const num=i=>Math.max(0,Math.floor(+$(i).value||0));
 $('dh').oninput=$('dm').oninput=()=>{const m=Math.min(num('dh')*60+num('dm'),5999);s.du=m?String(m):'';touch()};
-function show(){const d=+s.du||0;$('dh').value=Math.floor(d/60)||'';$('dm').value=d%60||'';marks();pics();lamps();F.forEach(k=>$('f-'+k).value=s[k]||'');K.forEach(([k])=>$('v-'+k).value=s.v[k]||'');OUT.forEach((_,i)=>$('o'+i).checked=!!s.o[i]);$('save').textContent=s.id?'احفظ التعديل':'احفظ الجلسة';force=false;$('cancel').hidden=!s.id;$('ed0').textContent=s.id?'تعدّل الآن جلسة محفوظة: '+full(new Date(s.ts)):'اليوم والوقت يتسجلون لحالهم وقت الحفظ.'}
+function show(){const d=+s.du||0;$('dh').value=Math.floor(d/60)||'';$('dm').value=d%60||'';marks();pics();lamps();F.forEach(k=>$('f-'+k).value=s[k]||'');K.forEach(([k])=>$('v-'+k).value=s.v[k]||'');OUT.forEach((_,i)=>$('o'+i).checked=!!s.o[i]);sync();$('save').textContent=s.id?'احفظ التعديل':'احفظ الجلسة';force=false;$('cancel').hidden=!s.id;$('ed0').textContent=s.id?'تعدّل الآن جلسة محفوظة: '+full(new Date(s.ts)):'اليوم والوقت يتسجلون لحالهم وقت الحفظ.'}
 const has=()=>!!(s.note||s.ep||s.st||s.du||s.p.length||s.x.some(x=>Object.values(x).some(Boolean))||Object.values(s.v).some(Boolean)||Object.values(s.o).some(Boolean));
 // الخانات المهمة: حمراء دايم. العلامة * والعدّاد للي باقي ما تعبّى، وما تمنع الحفظ
 function marks(){let all=0;const mark=(el,on)=>{el.classList.add('imp');el.classList.toggle('need',on);all+=on};
@@ -73,15 +86,15 @@ const touch=()=>{marks();delete s.rid;force=false;$('save').textContent=s.id?'ا
 function pics(){$('pics').replaceChildren(...s.p.map((x,i)=>{const d=document.createElement('div'),m=new Image(),b=document.createElement('button');m.alt='صورة '+(i+1);b.textContent='×';b.type='button';b.setAttribute('aria-label','شيل الصورة '+(i+1));b.onclick=()=>{s.p=s.p.filter(y=>y!==x);pics();touch()};url(x).then(u=>{m.src=u},()=>{$('pm').textContent='فيه صورة ما تحمّلت.'});d.append(m,b);return d}))}
 const EG={n:'مثل: Aputure 300d',p:'مثل: 60%',c:'مثل: 5600K',l:'مثل: يمين الكرسي، 2 متر'};
 function lamps(){$('xn').textContent=s.x.length?`(${s.x.length})`:'';if(s.x.length)$('xd').open=true;
-  $('xs').innerHTML=s.x.map((x,i)=>`<div class="lamp"><div class="h"><b>إضاءة ${i+1}</b><button type="button" class="link" data-rm="${i}">شيلها</button></div>${LIGHT.map(([k,l])=>`<label class="f"><span>${l}</span><input data-x="${i}" data-k="${k}" maxlength="300" placeholder="${EG[k]}" value="${esc(x[k])}"></label>`).join('')}</div>`).join('')}
-$('xa').onclick=()=>{s.x.push({});lamps();touch();$('xs').querySelector('.lamp:last-child input').focus()};
+  $('xs').innerHTML=s.x.map((x,i)=>`<div class="lamp"><div class="h"><b>إضاءة ${i+1}</b><button type="button" class="link" data-rm="${i}">شيلها</button></div>${LIGHT.map(([k,l])=>pick(l,`data-x="${i}" data-k="${k}" value="${esc(x[k])}"`,EG[k])).join('')}</div>`).join('');sync(true)}
+$('xa').onclick=()=>{s.x.push({});lamps();touch();$('xs').querySelector('.lamp:last-child select').focus()};
 $('xs').onclick=e=>{const i=e.target.dataset.rm;if(i===undefined)return;s.x.splice(+i,1);lamps();touch()};
-$('xs').oninput=e=>{const {x,k}=e.target.dataset;s.x[x][k]=e.target.value;touch()};
+$('xs').oninput=e=>{const {x,k}=e.target.dataset;if(x===undefined)return;s.x[x][k]=e.target.value;touch()};
 $('addp').onclick=()=>$('pf').click();
 $('pf').onchange=async()=>{const fs=[...$('pf').files];$('pf').value='';const to=s;let bad=0;$('addp').disabled=$('save').disabled=true;
   for(const [i,f] of fs.entries()){$('pm').textContent=`نجهّز ${i+1} من ${fs.length}…`;try{to.p.push(await prepare(f))}catch(e){bad++}}
   $('addp').disabled=$('save').disabled=false;$('pm').textContent=bad?`${bad} من الصور ما انفتحت. جرّبها بصيغة JPG.`:'';pics();touch()};
-async function refresh(){try{all=(await load('sessions')).sort((a,b)=>b.ts-a.ts);rows=all.filter(r=>!r.archived);$('last').hidden=!rows.length}catch(e){say('الجلسات السابقة ما تحمّلت. '+why(e))}}
+async function refresh(){try{all=(await load('sessions')).sort((a,b)=>b.ts-a.ts);rows=all.filter(r=>!r.archived);$('last').hidden=!rows.length;sync(true)}catch(e){say('الجلسات السابقة ما تحمّلت. '+why(e))}}
 document.addEventListener('input',e=>{const i=e.target.id;if(i.startsWith('f-'))s[i.slice(2)]=e.target.value;else if(i.startsWith('v-'))s.v[i.slice(2)]=e.target.value;else if(/^o\d/.test(i))s.o[i.slice(1)]=e.target.checked;else return;touch()});
 $('plan').onclick=()=>{CARD.filter(c=>c[2]).forEach(c=>c[1].forEach(([k,,p])=>{if(p&&!Array.isArray(p)&&!s.v[k])s.v[k]=p}));show();draft();say('تعبّت. طابقها مع شاشة كل كاميرا قبل الحفظ.')};
 $('last').onclick=()=>{const r=rows.find(x=>x.id!==s.id);if(!r)return;s.v={...r.v};s.x=structuredClone(r.x||[]);if(!s.loc)s.loc=r.loc||'';show();draft();say('انتسخت من «'+title(r)+'». عدّل اللي تغيّر.')};

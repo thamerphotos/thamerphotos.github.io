@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/podcast/assets/icon.png"><link rel="apple-touch-icon" href="/podcast/assets/icon.png">
-<link rel="stylesheet" href="/podcast/assets/site.css?v=cd0f7fa5">
+<link rel="stylesheet" href="/podcast/assets/site.css?v=b09c9f83">
 <title>النسخة الاحتياطية</title>
 </head>
 <body><main hidden>
@@ -15,9 +15,9 @@
 <div class="g"><button id="bk" class="b">نزّل نسخة احتياطية</button><button id="rs">رجّع من نسخة احتياطية</button><input id="rf" type="file" accept=".json,application/json" hidden><p id="bm" role="status"></p></div>
 </main>
 <script type="module">
-import '../assets/fonts.js?v=cd0f7fa5';
-import {backup,restore,why} from '../assets/store.js?v=cd0f7fa5';
-import {unlock} from '../assets/lock.js?v=cd0f7fa5';
+import '../assets/fonts.js?v=b09c9f83';
+import {backup,restore,why} from '../assets/store.js?v=b09c9f83';
+import {unlock} from '../assets/lock.js?v=b09c9f83';
 const $=i=>document.getElementById(i),busy=x=>{$('bk').disabled=$('rs').disabled=x};
 $('bk').onclick=async()=>{busy(true);$('bm').textContent='نجهّز النسخة…';
   try{const j=await backup((i,n)=>{$('bm').textContent=`الصور: ${i} من ${n}…`}),u=URL.createObjectURL(j.blob),l=document.createElement('a');l.href=u;l.download=`نسخة-احتياطية-${new Date().toLocaleDateString('en-CA')}.json`;l.click();setTimeout(()=>URL.revokeObjectURL(u),60000);
